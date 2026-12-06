@@ -1,13 +1,14 @@
 # WIDGET-ANDRO-IOS
 
-An Android app with five iOS-style home-screen widgets:
+An Android app with six iOS-style home-screen widgets:
 
 1. **Date card** (2x2): the weekday in iOS red, the day number in a large font, and the month.
 2. **Month calendar** (4x4): the classic iOS month grid with the month name in red, weekday
    letters, and today in a red circle.
 3. **Battery** (2x2): a green battery ring with the percentage, plus a charging state.
 4. **Weather** (4x2): the current temperature, condition, city and a colored weather icon.
-5. **Clock** (2x2): a digital clock with the localized date.
+5. **Digital clock** (2x2): a digital clock with the localized date.
+6. **Analog clock** (2x2): the classic iOS clock face with hour, minute and red second hands.
 
 All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#30D158` green,
 `#8E8E93` gray, `#FFFFFF` light card and `#1C1C1E` dark card.
@@ -19,10 +20,11 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
 - **Battery**: reads `ACTION_BATTERY_CHANGED`, shows charging state, and refreshes live while the
   app process is alive plus on power-connected and battery-low broadcasts.
 - **Weather**: fetches current conditions from [Open-Meteo](https://open-meteo.com/) (no API key)
-  for a city saved in the app or the device's last known location, caches the result for
-  30 minutes, and refreshes every 30 minutes.
-- **Clock**: 12/24-hour format from the system setting, localized date, and refreshes every minute
-  while the app process is alive (30-minute fallback).
+  for a city saved in the app, the device's last known location, or an approximate IP-based
+  location when nothing is configured. It caches the result for 30 minutes and refreshes every
+  30 minutes.
+- **Clocks**: the digital clock uses the 12/24-hour system setting and a localized date; both clock
+  styles refresh every minute while the app process is alive (30-minute fallback).
 - All widgets follow the system light/dark theme.
 
 The app opens an iOS-style screen with live previews of every widget, one-tap **Add** buttons
@@ -49,15 +51,18 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Open the app, tap **Add** under a widget, or long-press the home screen, tap **Widgets**, and pick
-**iOS Calendar**, **iOS Month Calendar**, **iOS Battery**, **iOS Weather** or **iOS Clock**.
+**iOS Calendar**, **iOS Month Calendar**, **iOS Battery**, **iOS Weather**, **iOS Clock** or
+**iOS Clock (Analog)**.
 
 For weather, type a city in the location card and tap **Search**, or tap **Use my location** and
-grant the location permission.
+grant the location permission. If you do neither, the widget uses an approximate IP-based location
+so it still shows live weather.
 
 ## Permissions
 
 - `INTERNET` — weather requests to Open-Meteo.
-- `ACCESS_COARSE_LOCATION` — optional, used only when you tap **Use my location**.
+- `ACCESS_COARSE_LOCATION` — optional, used only when you tap **Use my location**. Without it,
+  weather falls back to an approximate IP-based location.
 
 ## Project layout
 
@@ -72,6 +77,8 @@ app/src/main/java/com/example/ioswidgets/
   WeatherRepository.kt              Open-Meteo client, geocoding and cache
   WeatherCode.kt                    WMO code to icon/label mapping
   ClockWidget.kt                    Glance digital clock (2x2)
+  AnalogClockWidget.kt              Glance analog clock (2x2)
+  ClockFace.kt                      Canvas-drawn analog clock face
   ClockText.kt                      Locale-aware time and date formatting
   TimeTicker.kt                     Minute-by-minute clock refresh
   *Receiver.kt                      Widget providers

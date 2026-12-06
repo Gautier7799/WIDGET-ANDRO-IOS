@@ -9,9 +9,12 @@ package com.example.ioswidgets
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Bundle
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -38,15 +41,28 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -58,6 +74,9 @@ private val IosBackground = Color(0xFFF2F2F7)
 private val IosBackgroundDark = Color(0xFF000000)
 private val IosCard = Color(0xFFFFFFFF)
 private val IosCardDark = Color(0xFF1C1C1E)
+private val IosBatteryCard = Color(0xFF8E8E93)
+private val IosBatteryCardDark = Color(0xFF3A3A3C)
+private val IosGreen = Color(0xFF30D158)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,6 +99,10 @@ class MainActivity : ComponentActivity() {
                     canPinWidget = canPinWidget,
                     onPinDateWidget = { pinWidget(CalendarWidgetReceiver::class.java) },
                     onPinMonthWidget = { pinWidget(MonthCalendarWidgetReceiver::class.java) },
+                    onPinBatteryWidget = { pinWidget(BatteryWidgetReceiver::class.java) },
+                    onPinWeatherWidget = { pinWidget(WeatherWidgetReceiver::class.java) },
+                    onPinClockWidget = { pinWidget(ClockWidgetReceiver::class.java) },
+                    onPinAnalogClockWidget = { pinWidget(AnalogClockWidgetReceiver::class.java) },
                 )
             }
         }
@@ -99,12 +122,17 @@ private fun MainScreen(
     canPinWidget: Boolean,
     onPinDateWidget: () -> Unit,
     onPinMonthWidget: () -> Unit,
+    onPinBatteryWidget: () -> Unit,
+    onPinWeatherWidget: () -> Unit,
+    onPinClockWidget: () -> Unit,
+    onPinAnalogClockWidget: () -> Unit,
 ) {
     val background = if (darkTheme) IosBackgroundDark else IosBackground
     val cardColor = if (darkTheme) IosCardDark else IosCard
     val primaryText = if (darkTheme) Color.White else Color.Black
     val secondaryText = if (darkTheme) IosGrayDark else IosGray
     val accent = if (darkTheme) IosRedDark else IosRed
+    var weatherRefresh by remember { mutableIntStateOf(0) }
 
     Box(modifier = Modifier.fillMaxSize().background(background)) {
         Column(
@@ -135,32 +163,46 @@ private fun MainScreen(
             }
 
             DateCardPreview(darkTheme = darkTheme)
+            if (canPinWidget) {
+                IosButton(stringResource(R.string.app_add_widget), accent, onPinDateWidget)
+            }
 
+            SectionTitle(stringResource(R.string.app_month_title), primaryText)
+            MonthCardPreview(darkTheme = darkTheme)
+            if (canPinWidget) {
+                IosButton(stringResource(R.string.app_add_month_widget), accent, onPinMonthWidget)
+            }
+
+            SectionTitle(stringResource(R.string.app_battery_title), primaryText)
+            BatteryCardPreview(darkTheme = darkTheme)
+            if (canPinWidget) {
+                IosButton(stringResource(R.string.app_add_battery_widget), accent, onPinBatteryWidget)
+            }
+
+            SectionTitle(stringResource(R.string.app_weather_title), primaryText)
+            WeatherCardPreview(darkTheme = darkTheme, refreshKey = weatherRefresh)
+            if (canPinWidget) {
+                IosButton(stringResource(R.string.app_add_weather_widget), accent, onPinWeatherWidget)
+            }
+            WeatherSettings(darkTheme = darkTheme, onSaved = { weatherRefresh++ })
+
+            SectionTitle(stringResource(R.string.app_clock_title), primaryText)
+            ClockCardPreview(darkTheme = darkTheme)
+            if (canPinWidget) {
+                IosButton(stringResource(R.string.app_add_clock_widget), accent, onPinClockWidget)
+            }
+
+            SectionTitle(stringResource(R.string.app_analog_clock_title), primaryText)
+            AnalogClockCardPreview(darkTheme = darkTheme)
             if (canPinWidget) {
                 IosButton(
-                    text = stringResource(R.string.app_add_widget),
-                    color = accent,
-                    onClick = onPinDateWidget,
+                    stringResource(R.string.app_add_analog_clock_widget),
+                    accent,
+                    onPinAnalogClockWidget,
                 )
             }
 
-            Text(
-                text = stringResource(R.string.app_month_title),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                color = primaryText,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-            )
-
-            MonthCardPreview(darkTheme = darkTheme)
-
-            if (canPinWidget) {
-                IosButton(
-                    text = stringResource(R.string.app_add_month_widget),
-                    color = accent,
-                    onClick = onPinMonthWidget,
-                )
-            } else {
+            if (!canPinWidget) {
                 Text(
                     text = stringResource(R.string.app_pin_unsupported),
                     color = secondaryText,
@@ -199,6 +241,17 @@ private fun MainScreen(
             )
         }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String, color: Color) {
+    Text(
+        text = text,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        color = color,
+        fontSize = 22.sp,
+        fontWeight = FontWeight.Bold,
+    )
 }
 
 @Composable
@@ -332,5 +385,163 @@ private fun MonthCardPreview(darkTheme: Boolean) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BatteryCardPreview(darkTheme: Boolean) {
+    val context = LocalContext.current
+    val state = remember { BatteryReader.read(context) }
+    val cardColor = if (darkTheme) IosBatteryCardDark else IosBatteryCard
+    val trackColor = if (darkTheme) Color(0xFF2C2C2E) else Color(0xFF6C6C70)
+
+    Column(
+        modifier = Modifier
+            .size(160.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.size(84.dp)) {
+                val stroke = 8.dp.toPx()
+                val inset = stroke / 2
+                val arcSize = Size(size.width - stroke, size.height - stroke)
+                drawArc(
+                    color = trackColor,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    style = Stroke(stroke, cap = StrokeCap.Round),
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                )
+                drawArc(
+                    color = IosGreen,
+                    startAngle = -90f,
+                    sweepAngle = 360f * state.level / 100f,
+                    useCenter = false,
+                    style = Stroke(stroke, cap = StrokeCap.Round),
+                    topLeft = Offset(inset, inset),
+                    size = arcSize,
+                )
+            }
+            Text(
+                text = "${state.level}%",
+                color = Color.White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.battery_label),
+            color = Color.White,
+            fontSize = 11.sp,
+        )
+    }
+}
+
+@Composable
+private fun WeatherCardPreview(darkTheme: Boolean, refreshKey: Int) {
+    val context = LocalContext.current
+    val weather = remember(refreshKey) { WeatherRepository.cached(context) }
+    val cardColor = if (darkTheme) IosCardDark else IosCard
+    val primaryText = if (darkTheme) Color.White else Color.Black
+    val secondaryText = if (darkTheme) IosGrayDark else IosGray
+    val code = weather?.code ?: 2
+    val isDay = weather?.isDay ?: true
+
+    Row(
+        modifier = Modifier
+            .width(280.dp)
+            .height(140.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = weather?.city ?: "Cupertino",
+                color = secondaryText,
+                fontSize = 12.sp,
+                maxLines = 1,
+            )
+            Text(
+                text = "${weather?.temperature ?: 21}°",
+                color = primaryText,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(WeatherCode.labelRes(WeatherCode.kind(code))),
+                color = secondaryText,
+                fontSize = 13.sp,
+                maxLines = 1,
+            )
+        }
+        Image(
+            painter = painterResource(WeatherCode.iconRes(WeatherCode.kind(code), isDay)),
+            contentDescription = null,
+            modifier = Modifier.size(64.dp),
+            contentScale = ContentScale.Fit,
+        )
+    }
+}
+
+@Composable
+private fun AnalogClockCardPreview(darkTheme: Boolean) {
+    val bitmap = remember(darkTheme) {
+        ClockFace.draw(LocalTime.now(), darkTheme).asImageBitmap()
+    }
+    val cardColor = if (darkTheme) IosCardDark else IosCard
+    Box(
+        modifier = Modifier
+            .size(160.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            bitmap = bitmap,
+            contentDescription = null,
+            modifier = Modifier.size(120.dp),
+        )
+    }
+}
+
+@Composable
+private fun ClockCardPreview(darkTheme: Boolean) {
+    val context = LocalContext.current
+    val cardColor = if (darkTheme) IosCardDark else IosCard
+    val primaryText = if (darkTheme) Color.White else Color.Black
+    val secondaryText = if (darkTheme) IosGrayDark else IosGray
+    val locale = Locale.getDefault()
+    val time = ClockText.time(LocalTime.now(), DateFormat.is24HourFormat(context), locale)
+    val date = ClockText.date(LocalDate.now(), locale)
+
+    Column(
+        modifier = Modifier
+            .size(160.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = time,
+            color = primaryText,
+            fontSize = 46.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = date,
+            color = secondaryText,
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
     }
 }

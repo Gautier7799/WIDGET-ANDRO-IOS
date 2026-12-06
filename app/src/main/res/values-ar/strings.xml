@@ -8,7 +8,7 @@
     <string name="app_steps">1. اضغط مطولاً على مكان فارغ في الشاشة الرئيسية.
 2. اضغط على الأدوات.
 3. اختر iOS Calendar أو iOS Battery أو iOS Weather أو iOS Clock.</string>
-    <string name="app_note">تتبع الويدجتات لغة جهازك ومظهره. يستخدم الطقس Open-Meteo ويُحدَّث كل 30 دقيقة.</string>
+    <string name="app_note">تتبع الويدجتات لغة جهازك ومظهره. يستخدم الطقس Open-Meteo وموقعك التقريبي عبر IP ما لم تحدد مدينة.</string>
 
     <string name="calendar_widget_label">تقويم iOS</string>
     <string name="calendar_widget_desc">ويدجت تقويم بأسلوب iOS</string>
@@ -55,4 +55,8 @@
     <string name="clock_widget_desc">ويدجت ساعة رقمية بأسلوب iOS</string>
     <string name="app_clock_title">الساعة</string>
     <string name="app_add_clock_widget">أضف ويدجت الساعة</string>
+    <string name="analog_clock_widget_label">ساعة iOS (عقارب)</string>
+    <string name="analog_clock_widget_desc">ويدجت ساعة عقارب بأسلوب iOS</string>
+    <string name="app_analog_clock_title">ساعة العقارب</string>
+    <string name="app_add_analog_clock_widget">أضف ساعة العقارب</string>
 </resources>

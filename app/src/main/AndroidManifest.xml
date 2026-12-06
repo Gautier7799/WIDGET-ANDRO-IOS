@@ -80,6 +80,21 @@
         </receiver>
 
         <receiver
+            android:name=".AnalogClockWidgetReceiver"
+            android:exported="false"
+            android:label="@string/analog_clock_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/analog_clock_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".ClockWidgetReceiver"
             android:exported="false"
             android:label="@string/clock_widget_label">

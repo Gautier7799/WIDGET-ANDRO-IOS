@@ -6,7 +6,9 @@
 
 package com.example.ioswidgets
 
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -24,6 +26,7 @@ object TimeTicker {
         override fun onReceive(context: Context, intent: Intent) {
             CoroutineScope(Dispatchers.Default).launch {
                 ClockWidget().updateAll(context)
+                AnalogClockWidget().updateAll(context)
             }
         }
     }
@@ -42,6 +45,15 @@ object TimeTicker {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         registered = true
+    }
+
+    fun unregisterIfUnused(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        val digital = manager.getAppWidgetIds(ComponentName(context, ClockWidgetReceiver::class.java))
+        val analog = manager.getAppWidgetIds(
+            ComponentName(context, AnalogClockWidgetReceiver::class.java),
+        )
+        if (digital.isEmpty() && analog.isEmpty()) unregister(context)
     }
 
     fun unregister(context: Context) {

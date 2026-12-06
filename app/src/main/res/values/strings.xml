@@ -8,7 +8,7 @@
     <string name="app_steps">1. Long-press an empty spot on the home screen.
 2. Tap Widgets.
 3. Pick iOS Calendar, iOS Battery, iOS Weather or iOS Clock.</string>
-    <string name="app_note">Widgets follow your device language and theme. Weather uses Open-Meteo and updates every 30 minutes.</string>
+    <string name="app_note">Widgets follow your device language and theme. Weather uses Open-Meteo and your approximate IP location unless you set a city.</string>
 
     <string name="calendar_widget_label">iOS Calendar</string>
     <string name="calendar_widget_desc">iOS-style calendar widget</string>
@@ -55,4 +55,8 @@
     <string name="clock_widget_desc">iOS-style digital clock widget</string>
     <string name="app_clock_title">Clock</string>
     <string name="app_add_clock_widget">Add clock widget</string>
+    <string name="analog_clock_widget_label">iOS Clock (Analog)</string>
+    <string name="analog_clock_widget_desc">iOS-style analog clock widget</string>
+    <string name="app_analog_clock_title">Analog clock</string>
+    <string name="app_add_analog_clock_widget">Add analog clock</string>
 </resources>

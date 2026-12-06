@@ -30,13 +30,14 @@ object BatteryMonitor {
 
     fun ensureRegistered(context: Context) {
         if (registered) return
-        ContextCompat.registerReceiver(
-            context.applicationContext,
-            receiver,
-            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-        registered = true
+        registered = runCatching {
+            ContextCompat.registerReceiver(
+                context.applicationContext,
+                receiver,
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }.isSuccess
     }
 
     fun unregister(context: Context) {

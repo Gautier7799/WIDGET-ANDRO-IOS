@@ -20,6 +20,6 @@ class ClockWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        TimeTicker.unregister(context)
+        TimeTicker.unregisterIfUnused(context)
     }
 }

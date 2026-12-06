@@ -8,7 +8,7 @@
     <string name="app_steps">1. Appuyez longuement sur un espace vide de l’écran d’accueil.
 2. Touchez Widgets.
 3. Choisissez iOS Calendar, iOS Battery, iOS Weather ou iOS Clock.</string>
-    <string name="app_note">Les widgets suivent la langue et le thème de votre appareil. La météo utilise Open-Meteo et se met à jour toutes les 30 minutes.</string>
+    <string name="app_note">Les widgets suivent la langue et le thème de votre appareil. La météo utilise Open-Meteo et votre position approximative par IP, sauf si vous définissez une ville.</string>
 
     <string name="calendar_widget_label">Calendrier iOS</string>
     <string name="calendar_widget_desc">Widget calendrier façon iOS</string>
@@ -55,4 +55,8 @@
     <string name="clock_widget_desc">Widget d’horloge numérique façon iOS</string>
     <string name="app_clock_title">Horloge</string>
     <string name="app_add_clock_widget">Ajouter le widget horloge</string>
+    <string name="analog_clock_widget_label">Horloge iOS (analogique)</string>
+    <string name="analog_clock_widget_desc">Widget d’horloge analogique façon iOS</string>
+    <string name="app_analog_clock_title">Horloge analogique</string>
+    <string name="app_add_analog_clock_widget">Ajouter l’horloge analogique</string>
 </resources>
