@@ -20,6 +20,9 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
 
 ## What the widgets do
 
+Weather and smart-accessory widgets have an in-widget refresh button, and all data widgets ask the
+launcher to update every 30 minutes (the Android equivalent of a WidgetKit timeline).
+
 - **Date and month**: localized weekday and month names; the week starts on the locale's first day;
   refresh at midnight, on time-zone and language changes, and every 30 minutes.
 - **Battery**: reads `BatteryManager` directly (with a sticky `ACTION_BATTERY_CHANGED` fallback),

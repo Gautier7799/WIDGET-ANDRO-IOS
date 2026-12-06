@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -27,6 +28,7 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -76,8 +78,8 @@ class AccessoryWidget : GlanceAppWidget() {
         ) {
             Image(
                 provider = imageProvider,
-                contentDescription = null,
-                modifier = GlanceModifier.size(if (customImage != null) 30.dp else 22.dp),
+                contentDescription = device?.name ?: none,
+                modifier = GlanceModifier.size(if (customImage != null) 28.dp else 22.dp),
             )
             Text(
                 text = device?.name ?: none,
@@ -89,18 +91,28 @@ class AccessoryWidget : GlanceAppWidget() {
             )
             Image(
                 provider = ImageProvider(BatteryRing.draw(level ?: 0, false)),
-                contentDescription = null,
-                modifier = GlanceModifier.size(72.dp),
+                contentDescription = level?.let { "$it%" } ?: unknown,
+                modifier = GlanceModifier.size(64.dp),
             )
-            Text(
-                text = level?.let { "$it%" } ?: unknown,
-                style = TextStyle(
-                    color = ColorProvider(R.color.calendar_day),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                maxLines = 1,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = level?.let { "$it%" } ?: unknown,
+                    style = TextStyle(
+                        color = ColorProvider(R.color.calendar_day),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    maxLines = 1,
+                )
+                Image(
+                    provider = ImageProvider(R.drawable.ic_refresh),
+                    contentDescription = LocalContext.current.getString(R.string.widget_refresh),
+                    modifier = GlanceModifier
+                        .size(16.dp)
+                        .padding(start = 4.dp)
+                        .clickable(actionRunCallback<RefreshAccessoryAction>()),
+                )
+            }
         }
     }
 }

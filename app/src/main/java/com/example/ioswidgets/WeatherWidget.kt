@@ -21,6 +21,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -107,8 +108,16 @@ class WeatherWidget : GlanceAppWidget() {
                     }
                     Image(
                         provider = ImageProvider(WeatherCode.iconRes(kind, weather.isDay)),
-                        contentDescription = null,
+                        contentDescription = context.getString(WeatherCode.labelRes(kind)),
                         modifier = GlanceModifier.size(64.dp),
+                    )
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_refresh),
+                        contentDescription = context.getString(R.string.widget_refresh),
+                        modifier = GlanceModifier
+                            .size(18.dp)
+                            .padding(start = 6.dp)
+                            .clickable(actionRunCallback<RefreshWeatherAction>()),
                     )
                 }
             }

@@ -82,6 +82,15 @@ object AccessoryStore {
             .apply()
     }
 
+    fun clearBatteryCache(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        prefs.all.keys
+            .filter { it.startsWith("level_") || it.startsWith("time_") }
+            .forEach { editor.remove(it) }
+        editor.apply()
+    }
+
     fun cachedBattery(context: Context, appWidgetId: Int): Int? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val time = prefs.getLong("time_$appWidgetId", 0L)

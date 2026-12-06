@@ -132,4 +132,6 @@
     <string name="custom_template_minimal">بسيط</string>
     <string name="custom_theme_glass">زجاجي</string>
     <string name="custom_theme_gradient">متدرج</string>
+
+    <string name="widget_refresh">تحديث</string>
 </resources>

@@ -56,6 +56,10 @@ object WeatherRepository {
             .apply()
     }
 
+    fun invalidate(context: Context) {
+        prefs(context).edit().remove(KEY_CACHE_TIME).apply()
+    }
+
     fun cached(context: Context): WeatherSnapshot? {
         val prefs = prefs(context)
         val city = prefs.getString(KEY_CITY, null)

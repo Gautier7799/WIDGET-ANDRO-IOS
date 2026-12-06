@@ -132,4 +132,6 @@
     <string name="custom_template_minimal">Minimal</string>
     <string name="custom_theme_glass">Verre</string>
     <string name="custom_theme_gradient">Dégradé</string>
+
+    <string name="widget_refresh">Actualiser</string>
 </resources>
