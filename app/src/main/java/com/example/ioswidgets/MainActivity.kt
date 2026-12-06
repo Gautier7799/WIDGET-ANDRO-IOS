@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -132,7 +133,15 @@ private fun MainScreen(
     val primaryText = if (darkTheme) Color.White else Color.Black
     val secondaryText = if (darkTheme) IosGrayDark else IosGray
     val accent = if (darkTheme) IosRedDark else IosRed
+    val context = LocalContext.current
     var weatherRefresh by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        if (WeatherRepository.cached(context) == null) {
+            WeatherRepository.load(context)
+            weatherRefresh++
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(background)) {
         Column(

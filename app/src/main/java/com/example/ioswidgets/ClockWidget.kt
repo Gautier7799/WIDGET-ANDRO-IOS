@@ -7,13 +7,14 @@
 package com.example.ioswidgets
 
 import android.content.Context
-import android.text.format.DateFormat
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
@@ -31,18 +32,22 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import java.time.LocalDate
-import java.time.LocalTime
 import java.util.Locale
 
 class ClockWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         TimeTicker.ensureRegistered(context)
-        val is24Hour = DateFormat.is24HourFormat(context)
-        val locale = Locale.getDefault()
-        val time = ClockText.time(LocalTime.now(), is24Hour, locale)
-        val date = ClockText.date(LocalDate.now(), locale)
-        provideContent { Content(time, date) }
+        val date = ClockText.date(LocalDate.now(), Locale.getDefault())
+        val remoteViews = RemoteViews(context.packageName, R.layout.widget_clock).apply {
+            setTextViewText(R.id.clock_date, date)
+        }
+        provideContent {
+            AndroidRemoteViews(
+                remoteViews = remoteViews,
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+        }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {

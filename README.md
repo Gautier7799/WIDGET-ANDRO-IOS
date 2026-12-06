@@ -23,8 +23,9 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
   for a city saved in the app, the device's last known location, or an approximate IP-based
   location when nothing is configured. It caches the result for 30 minutes and refreshes every
   30 minutes.
-- **Clocks**: the digital clock uses the 12/24-hour system setting and a localized date; both clock
-  styles refresh every minute while the app process is alive (30-minute fallback).
+- **Clocks**: the digital clock uses an Android , so the system keeps the time live
+  every minute even when the app process is not running; the analog clock redraws every minute
+  while the app process is alive (30-minute fallback).
 - All widgets follow the system light/dark theme.
 
 The app opens an iOS-style screen with live previews of every widget, one-tap **Add** buttons
