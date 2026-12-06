@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">iOS Widgets</string>
-    <string name="app_subtitle">Une carte calendrier façon iOS pour votre écran d\'accueil.</string>
+    <string name="app_subtitle">Widgets calendrier, batterie, météo et horloge façon iOS pour votre écran d’accueil.</string>
     <string name="app_add_widget">Ajouter à l\'écran d\'accueil</string>
     <string name="app_pin_unsupported">Pour ajouter le widget, appuyez longuement sur l\'écran d\'accueil puis choisissez Widgets.</string>
     <string name="app_how_to">Ajoutez-le à votre écran d\'accueil</string>
-    <string name="app_steps">1. Appuyez longuement sur un espace vide de l\'écran d\'accueil.\n2. Touchez Widgets.\n3. Choisissez iOS Calendar et faites glisser la carte.</string>
-    <string name="app_note">Le widget suit la langue et le thème de l\'appareil. Il s\'actualise à minuit et toutes les 30 minutes.</string>
+    <string name="app_steps">1. Appuyez longuement sur un espace vide de l’écran d’accueil.
+2. Touchez Widgets.
+3. Choisissez iOS Calendar, iOS Battery, iOS Weather ou iOS Clock.</string>
+    <string name="app_note">Les widgets suivent la langue et le thème de votre appareil. La météo utilise Open-Meteo et se met à jour toutes les 30 minutes.</string>
 
     <string name="calendar_widget_label">Calendrier iOS</string>
     <string name="calendar_widget_desc">Widget calendrier façon iOS</string>
@@ -18,4 +20,38 @@
     <string name="month_widget_desc">Widget calendrier mensuel façon iOS</string>
     <string name="app_month_title">Calendrier du mois</string>
     <string name="app_add_month_widget">Ajouter le calendrier du mois</string>
+
+    <string name="battery_widget_label">Batterie iOS</string>
+    <string name="battery_widget_desc">Widget de batterie façon iOS</string>
+    <string name="battery_label">Batterie</string>
+    <string name="battery_charging">En charge</string>
+    <string name="app_battery_title">Batterie</string>
+    <string name="app_add_battery_widget">Ajouter le widget batterie</string>
+
+    <string name="weather_widget_label">Météo iOS</string>
+    <string name="weather_widget_desc">Widget météo actuel façon iOS</string>
+    <string name="app_weather_title">Météo</string>
+    <string name="app_add_weather_widget">Ajouter le widget météo</string>
+    <string name="weather_set_city">Définissez une ville dans l’application</string>
+    <string name="weather_clear">Dégagé</string>
+    <string name="weather_partly">Partiellement nuageux</string>
+    <string name="weather_cloudy">Nuageux</string>
+    <string name="weather_fog">Brouillard</string>
+    <string name="weather_drizzle">Bruine</string>
+    <string name="weather_rain">Pluie</string>
+    <string name="weather_snow">Neige</string>
+    <string name="weather_storm">Orage</string>
+    <string name="app_weather_location">Emplacement</string>
+    <string name="app_city_hint">Ville</string>
+    <string name="app_city_search">Rechercher</string>
+    <string name="app_city_saved">Ville enregistrée</string>
+    <string name="app_city_not_found">Ville introuvable</string>
+    <string name="app_use_location">Utiliser ma position</string>
+    <string name="app_location_denied">Autorisation de localisation refusée</string>
+    <string name="app_my_location">Ma position</string>
+
+    <string name="clock_widget_label">Horloge iOS</string>
+    <string name="clock_widget_desc">Widget d’horloge numérique façon iOS</string>
+    <string name="app_clock_title">Horloge</string>
+    <string name="app_add_clock_widget">Ajouter le widget horloge</string>
 </resources>

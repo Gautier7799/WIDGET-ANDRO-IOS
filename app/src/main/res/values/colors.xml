@@ -6,5 +6,9 @@
     <color name="calendar_month">#8E8E93</color>
     <color name="calendar_today_text">#FFFFFF</color>
     <color name="app_background">#F2F2F7</color>
+    <color name="battery_card_background">#8E8E93</color>
+    <color name="battery_ring_track">#6C6C70</color>
+    <color name="battery_ring_progress">#30D158</color>
+    <color name="battery_text">#FFFFFF</color>
     <color name="ic_launcher_background">#FF3B30</color>
 </resources>

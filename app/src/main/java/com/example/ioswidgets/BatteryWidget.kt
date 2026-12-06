@@ -1,0 +1,203 @@
+/*
+ * Copyright 2026, GAIDI AMJED
+ *
+ * Licensed under the MIT License. See the LICENSE file for details.
+ */
+
+package com.example.ioswidgets
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.os.BatteryManager
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Column
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+
+data class BatteryState(val level: Int, val charging: Boolean)
+
+object BatteryReader {
+    fun percent(level: Int, scale: Int): Int =
+        if (scale > 0) (level * 100 / scale).coerceIn(0, 100) else 0
+
+    fun read(context: Context): BatteryState {
+        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        return BatteryState(percent(level, scale), charging)
+    }
+}
+
+class BatteryWidget : GlanceAppWidget() {
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        BatteryMonitor.ensureRegistered(context)
+        val state = BatteryReader.read(context)
+        provideContent { Content(state) }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent { Content(BatteryState(level = 49, charging = false)) }
+    }
+
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
+
+    @Composable
+    private fun Content(state: BatteryState) {
+        val chargingLabel = LocalContext.current.getString(R.string.battery_charging)
+        val label = LocalContext.current.getString(R.string.battery_label)
+        Column(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .background(ColorProvider(R.color.battery_card_background))
+                .cornerRadius(22.dp)
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                provider = ImageProvider(BatteryRing.draw(state.level, state.charging)),
+                contentDescription = null,
+                modifier = GlanceModifier.size(80.dp),
+            )
+            Spacer(modifier = GlanceModifier.height(2.dp))
+            Text(
+                text = "${state.level}%",
+                style = TextStyle(
+                    color = ColorProvider(R.color.battery_text),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+            Text(
+                text = if (state.charging) chargingLabel else label,
+                style = TextStyle(
+                    color = if (state.charging) {
+                        ColorProvider(R.color.battery_ring_progress)
+                    } else {
+                        ColorProvider(R.color.battery_text)
+                    },
+                    fontSize = 10.sp,
+                ),
+            )
+        }
+    }
+}
+
+object BatteryRing {
+    private const val SIZE = 256
+
+    fun draw(level: Int, charging: Boolean): Bitmap {
+        val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val stroke = 24f
+        val inset = stroke / 2f + 2f
+        val rect = RectF(inset, inset, SIZE - inset, SIZE - inset)
+
+        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            color = 0xFF6C6C70.toInt()
+            strokeCap = Paint.Cap.ROUND
+        }
+        val progress = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            color = 0xFF30D158.toInt()
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawArc(rect, 0f, 360f, false, track)
+        canvas.drawArc(rect, -90f, 360f * level.coerceIn(0, 100) / 100f, false, progress)
+
+        drawBattery(canvas, level.coerceIn(0, 100), charging)
+        return bitmap
+    }
+
+    private fun drawBattery(canvas: Canvas, level: Int, charging: Boolean) {
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 8f
+            color = 0xFFFFFFFF.toInt()
+            strokeCap = Paint.Cap.ROUND
+        }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = 0xFFFFFFFF.toInt()
+        }
+        val centerX = SIZE / 2f
+        val centerY = SIZE / 2f
+        val bodyWidth = 92f
+        val bodyHeight = 44f
+        val body = RectF(
+            centerX - bodyWidth / 2f,
+            centerY - bodyHeight / 2f,
+            centerX + bodyWidth / 2f,
+            centerY + bodyHeight / 2f,
+        )
+        canvas.drawRoundRect(body, 10f, 10f, outline)
+        canvas.drawRoundRect(
+            RectF(body.right + 4f, centerY - 9f, body.right + 14f, centerY + 9f),
+            3f,
+            3f,
+            fill,
+        )
+        val inner = RectF(body.left + 8f, body.top + 8f, body.right - 8f, body.bottom - 8f)
+        val filled = inner.width() * level / 100f
+        if (filled > 0f) {
+            canvas.drawRoundRect(
+                RectF(inner.left, inner.top, inner.left + filled, inner.bottom),
+                4f,
+                4f,
+                fill,
+            )
+        }
+        if (charging) {
+            val bolt = Path().apply {
+                moveTo(centerX - 4f, centerY - 24f)
+                lineTo(centerX - 18f, centerY + 4f)
+                lineTo(centerX - 2f, centerY + 4f)
+                lineTo(centerX - 8f, centerY + 26f)
+                lineTo(centerX + 20f, centerY - 6f)
+                lineTo(centerX + 4f, centerY - 6f)
+                close()
+            }
+            val boltPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+                color = 0xFF30D158.toInt()
+            }
+            canvas.drawPath(bolt, boltPaint)
+        }
+    }
+}
