@@ -81,7 +81,7 @@ class BatteryWidget : GlanceAppWidget() {
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        provideContent { Content(BatteryState(level = 49, charging = false)) }
+        provideContent { Content(BatteryReader.read(context)) }
     }
 
     override val previewSizeMode: PreviewSizeMode =

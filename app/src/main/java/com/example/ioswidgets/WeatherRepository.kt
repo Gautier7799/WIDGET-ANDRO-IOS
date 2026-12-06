@@ -124,8 +124,8 @@ object WeatherRepository {
 
     private fun lookupIpApi(): Place? {
         val connection = (URL("https://ipapi.co/json/").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5_000
-            readTimeout = 5_000
+            connectTimeout = 3_000
+            readTimeout = 3_000
         }
         try {
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
@@ -143,8 +143,8 @@ object WeatherRepository {
 
     private fun lookupIpInfo(): Place? {
         val connection = (URL("https://ipinfo.io/json").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5_000
-            readTimeout = 5_000
+            connectTimeout = 3_000
+            readTimeout = 3_000
         }
         try {
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
@@ -167,8 +167,8 @@ object WeatherRepository {
                 "?name=$encoded&count=1&language=en&format=json",
         )
         val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5_000
-            readTimeout = 5_000
+            connectTimeout = 3_000
+            readTimeout = 3_000
         }
         try {
             val body = connection.inputStream.bufferedReader().use { it.readText() }
@@ -195,8 +195,8 @@ object WeatherRepository {
                 "&current=temperature_2m,weather_code,is_day&timezone=auto",
         )
         val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5_000
-            readTimeout = 5_000
+            connectTimeout = 3_000
+            readTimeout = 3_000
         }
         try {
             val body = connection.inputStream.bufferedReader().use { it.readText() }

@@ -44,9 +44,9 @@ class WeatherWidget : GlanceAppWidget() {
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        provideContent {
-            Content(WeatherSnapshot(city = "Cupertino", temperature = 21, code = 2, isDay = true))
-        }
+        val weather = WeatherRepository.cached(context)
+            ?: WeatherSnapshot(city = "Cupertino", temperature = 21, code = 2, isDay = true)
+        provideContent { Content(weather) }
     }
 
     override val previewSizeMode: PreviewSizeMode =
