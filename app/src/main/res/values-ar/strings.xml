@@ -85,4 +85,18 @@
     <string name="app_create_widget_button">أنشئ ويدجت</string>
     <string name="app_refresh_widgets">تحديث كل الويدجتات</string>
     <string name="app_preview_note">معاينة الويدجت في قائمة الإضافة ثابتة. بعد وضع الويدجت على الشاشة، يقرأ بيانات النظام الحية.</string>
+
+    <string name="accessory_widget_label">سماعة ذكية</string>
+    <string name="accessory_widget_desc">بطارية سماعة أو ساعة بلوتوث مقترنة</string>
+    <string name="accessory_title">سماعة ذكية</string>
+    <string name="accessory_subtitle">اختر جهاز بلوتوث مقترنًا. يقرأ الويدجت خدمة البطارية القياسية.</string>
+    <string name="accessory_permission">السماح بالوصول إلى البلوتوث</string>
+    <string name="accessory_permission_denied">إذن البلوتوث مطلوب لقراءة بطارية السماعة.</string>
+    <string name="accessory_no_devices">اقترن السماعة أو الساعة من إعدادات البلوتوث أولًا.</string>
+    <string name="accessory_pick">اختر جهازًا</string>
+    <string name="accessory_add">أضف ويدجت السماعة</string>
+    <string name="accessory_none">لا يوجد جهاز</string>
+    <string name="accessory_unknown">البطارية غير متاحة</string>
+    <string name="app_accessory_title">بطارية السماعة الذكية</string>
+    <string name="app_add_accessory_widget">أضف ويدجت السماعة الذكية</string>
 </resources>

@@ -1,6 +1,6 @@
 # WIDGET-ANDRO-IOS
 
-An Android app with seven iOS-style widgets, including a Create My Widget builder:
+An Android app with eight iOS-style widgets, including a Create My Widget builder:
 
 1. **Date card** (2x2): the weekday in iOS red, the day number in a large font, and the month.
 2. **Month calendar** (4x4): the classic iOS month grid with the month name in red, weekday
@@ -11,6 +11,8 @@ An Android app with seven iOS-style widgets, including a Create My Widget builde
 6. **Analog clock** (2x2): the classic iOS clock face with hour, minute and red second hands.
 7. **Create My Widget** (4x2): describe a widget or pick clock, date, battery and weather, choose a
    light/dark style and an accent color, preview it, and add it to the home or lock screen.
+8. **Smart accessory** (2x2): the battery of a paired Bluetooth headset or watch, read from the
+   standard Bluetooth LE Battery Service.
 
 All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#30D158` green,
 `#8E8E93` gray, `#FFFFFF` light card and `#1C1C1E` dark card.
@@ -27,6 +29,10 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
   location when nothing is configured. The IP lookup tries ipapi.co, ipinfo.io and ipwho.is, then
   falls back to the device time zone's city. It caches the result for 30 minutes and refreshes every
   30 minutes.
+- **Smart accessory**: lists your bonded Bluetooth devices, reads the standard Battery Service
+  (0x180F / 0x2A19) over GATT, and caches the result for 10 minutes. It needs the
+  `BLUETOOTH_CONNECT` permission; accessories that do not expose that service show
+  "Battery unavailable".
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).
@@ -100,6 +106,10 @@ app/src/main/java/com/example/ioswidgets/
   CustomWidgetConfig.kt             Config model, storage and description parser
   CustomWidgetConfigActivity.kt     Create My Widget builder
   CustomWidgetReceiver.kt           Custom widget provider
+  AccessoryBattery.kt               Bluetooth LE Battery Service reader and cache
+  AccessoryWidget.kt                Glance accessory battery widget (2x2)
+  AccessoryWidgetConfigActivity.kt  Bonded-device picker
+  AccessoryWidgetReceiver.kt        Accessory widget provider
   TimeTicker.kt                     Minute-by-minute clock refresh
   *Receiver.kt                      Widget providers
   MainActivity.kt                   iOS-style previews and pin buttons
@@ -107,6 +117,7 @@ app/src/main/java/com/example/ioswidgets/
 app/src/test/java/com/example/ioswidgets/
   CalendarTextTest.kt  MonthGridTest.kt  ClockTextTest.kt  WeatherCodeTest.kt
   CustomWidgetDescriptionTest.kt
+  AccessoryBatteryReaderTest.kt
 app/src/main/res/
   xml/*_widget_info.xml             Widget metadata and previews
   drawable/ic_weather_*.xml         Weather icons

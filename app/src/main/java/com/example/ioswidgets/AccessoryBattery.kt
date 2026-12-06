@@ -1,0 +1,168 @@
+/*
+ * Copyright 2026, GAIDI AMJED
+ *
+ * Licensed under the MIT License. See the LICENSE file for details.
+ */
+
+package com.example.ioswidgets
+
+import android.Manifest
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.UUID
+
+data class AccessoryDevice(val name: String, val address: String)
+
+object AccessoryStore {
+    private const val PREFS = "accessory_widget"
+    private const val CACHE_MILLIS = 10 * 60 * 1000L
+
+    fun save(context: Context, appWidgetId: Int, device: AccessoryDevice) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("name_$appWidgetId", device.name)
+            .putString("address_$appWidgetId", device.address)
+            .remove("level_$appWidgetId")
+            .remove("time_$appWidgetId")
+            .apply()
+    }
+
+    fun load(context: Context, appWidgetId: Int): AccessoryDevice? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val address = prefs.getString("address_$appWidgetId", null) ?: return null
+        val name = prefs.getString("name_$appWidgetId", null) ?: address
+        return AccessoryDevice(name, address)
+    }
+
+    fun saveBattery(context: Context, appWidgetId: Int, level: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt("level_$appWidgetId", level)
+            .putLong("time_$appWidgetId", System.currentTimeMillis())
+            .apply()
+    }
+
+    fun cachedBattery(context: Context, appWidgetId: Int): Int? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val time = prefs.getLong("time_$appWidgetId", 0L)
+        if (System.currentTimeMillis() - time > CACHE_MILLIS) return null
+        return prefs.getInt("level_$appWidgetId", -1).takeIf { it in 0..100 }
+    }
+
+    fun delete(context: Context, appWidgetId: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove("name_$appWidgetId")
+            .remove("address_$appWidgetId")
+            .remove("level_$appWidgetId")
+            .remove("time_$appWidgetId")
+            .apply()
+    }
+}
+
+object AccessoryBatteryReader {
+    private val BATTERY_SERVICE: UUID = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
+    private val BATTERY_LEVEL: UUID = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb")
+
+    fun hasPermission(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun bondedDevices(context: Context): List<AccessoryDevice> = runCatching {
+        if (!hasPermission(context)) return@runCatching emptyList()
+        val manager = context.getSystemService(BluetoothManager::class.java)
+            ?: return@runCatching emptyList()
+        val adapter = manager.adapter ?: return@runCatching emptyList()
+        adapter.bondedDevices.orEmpty().map { AccessoryDevice(it.name ?: it.address, it.address) }
+    }.getOrDefault(emptyList())
+
+    fun parse(data: ByteArray?): Int? {
+        val value = data?.firstOrNull()?.toInt()?.and(0xFF) ?: return null
+        return value.takeIf { it in 0..100 }
+    }
+
+    suspend fun read(context: Context, address: String): Int? = withContext(Dispatchers.IO) {
+        runCatching {
+            if (!hasPermission(context)) return@runCatching null
+            val manager = context.getSystemService(BluetoothManager::class.java)
+                ?: return@runCatching null
+            val adapter = manager.adapter ?: return@runCatching null
+            if (!adapter.isEnabled) return@runCatching null
+            val device = adapter.getRemoteDevice(address)
+            val deferred = CompletableDeferred<Int?>()
+
+            fun finish(gatt: BluetoothGatt?, value: Int?) {
+                deferred.complete(value)
+                runCatching { gatt?.close() }
+            }
+
+            val callback = object : BluetoothGattCallback() {
+                override fun onConnectionStateChange(
+                    gatt: BluetoothGatt,
+                    status: Int,
+                    newState: Int,
+                ) {
+                    if (status == BluetoothGatt.GATT_SUCCESS &&
+                        newState == BluetoothProfile.STATE_CONNECTED
+                    ) {
+                        gatt.discoverServices()
+                    } else {
+                        finish(gatt, null)
+                    }
+                }
+
+                override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+                    val characteristic = gatt.getService(BATTERY_SERVICE)
+                        ?.getCharacteristic(BATTERY_LEVEL)
+                    if (status != BluetoothGatt.GATT_SUCCESS || characteristic == null) {
+                        finish(gatt, null)
+                    } else {
+                        gatt.readCharacteristic(characteristic)
+                    }
+                }
+
+                override fun onCharacteristicRead(
+                    gatt: BluetoothGatt,
+                    characteristic: BluetoothGattCharacteristic,
+                    value: ByteArray,
+                    status: Int,
+                ) {
+                    finish(gatt, if (status == BluetoothGatt.GATT_SUCCESS) parse(value) else null)
+                }
+
+                @Deprecated("Deprecated in API 33")
+                override fun onCharacteristicRead(
+                    gatt: BluetoothGatt,
+                    characteristic: BluetoothGattCharacteristic,
+                    status: Int,
+                ) {
+                    if (Build.VERSION.SDK_INT < 33) {
+                        finish(
+                            gatt,
+                            if (status == BluetoothGatt.GATT_SUCCESS) {
+                                parse(characteristic.value)
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
+
+            val gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
+                ?: return@runCatching null
+            val result = withTimeoutOrNull(12_000) { deferred.await() }
+            runCatching { gatt.close() }
+            result
+        }.getOrNull()
+    }
+}

@@ -85,4 +85,18 @@
     <string name="app_create_widget_button">Create my widget</string>
     <string name="app_refresh_widgets">Refresh all widgets</string>
     <string name="app_preview_note">The widget picker shows a static preview. Once placed, every widget reads live system data.</string>
+
+    <string name="accessory_widget_label">Smart Accessory</string>
+    <string name="accessory_widget_desc">Battery of a paired Bluetooth accessory</string>
+    <string name="accessory_title">Smart accessory</string>
+    <string name="accessory_subtitle">Pick a paired Bluetooth device. The widget reads its standard Battery Service.</string>
+    <string name="accessory_permission">Allow Bluetooth access</string>
+    <string name="accessory_permission_denied">Bluetooth permission is required to read the accessory battery.</string>
+    <string name="accessory_no_devices">Pair your headphones or watch in Bluetooth settings first.</string>
+    <string name="accessory_pick">Choose a device</string>
+    <string name="accessory_add">Add accessory widget</string>
+    <string name="accessory_none">No device</string>
+    <string name="accessory_unknown">Battery unavailable</string>
+    <string name="app_accessory_title">Smart accessory battery</string>
+    <string name="app_add_accessory_widget">Add smart accessory widget</string>
 </resources>

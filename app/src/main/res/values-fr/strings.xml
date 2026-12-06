@@ -85,4 +85,18 @@
     <string name="app_create_widget_button">Créer mon widget</string>
     <string name="app_refresh_widgets">Actualiser les widgets</string>
     <string name="app_preview_note">L’aperçu dans le sélecteur est statique. Une fois placé, le widget lit les données réelles du système.</string>
+
+    <string name="accessory_widget_label">Accessoire intelligent</string>
+    <string name="accessory_widget_desc">Batterie d’un accessoire Bluetooth associé</string>
+    <string name="accessory_title">Accessoire intelligent</string>
+    <string name="accessory_subtitle">Choisissez un appareil Bluetooth associé. Le widget lit son service de batterie standard.</string>
+    <string name="accessory_permission">Autoriser l’accès Bluetooth</string>
+    <string name="accessory_permission_denied">L’autorisation Bluetooth est nécessaire pour lire la batterie.</string>
+    <string name="accessory_no_devices">Associez d’abord votre casque ou montre dans les réglages Bluetooth.</string>
+    <string name="accessory_pick">Choisir un appareil</string>
+    <string name="accessory_add">Ajouter le widget</string>
+    <string name="accessory_none">Aucun appareil</string>
+    <string name="accessory_unknown">Batterie indisponible</string>
+    <string name="app_accessory_title">Batterie de l’accessoire</string>
+    <string name="app_add_accessory_widget">Ajouter le widget d’accessoire</string>
 </resources>

@@ -18,5 +18,6 @@ object WidgetRefresher {
         ClockWidget().updateAll(context)
         AnalogClockWidget().updateAll(context)
         CustomWidget().updateAll(context)
+        AccessoryWidget().updateAll(context)
     }
 }

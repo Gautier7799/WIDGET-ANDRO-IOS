@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
                     onPinClockWidget = { pinWidget(ClockWidgetReceiver::class.java) },
                     onPinAnalogClockWidget = { pinWidget(AnalogClockWidgetReceiver::class.java) },
                     onPinCustomWidget = { pinWidget(CustomWidgetReceiver::class.java) },
+                    onPinAccessoryWidget = { pinWidget(AccessoryWidgetReceiver::class.java) },
                 )
             }
         }
@@ -131,6 +132,7 @@ private fun MainScreen(
     onPinClockWidget: () -> Unit,
     onPinAnalogClockWidget: () -> Unit,
     onPinCustomWidget: () -> Unit,
+    onPinAccessoryWidget: () -> Unit,
 ) {
     val background = if (darkTheme) IosBackgroundDark else IosBackground
     val cardColor = if (darkTheme) IosCardDark else IosCard
@@ -234,6 +236,20 @@ private fun MainScreen(
                     stringResource(R.string.app_create_widget_button),
                     accent,
                     onPinCustomWidget,
+                )
+            }
+            SectionTitle(stringResource(R.string.app_accessory_title), primaryText)
+            Text(
+                text = stringResource(R.string.accessory_subtitle),
+                color = secondaryText,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            if (canPinWidget) {
+                IosButton(
+                    stringResource(R.string.app_add_accessory_widget),
+                    accent,
+                    onPinAccessoryWidget,
                 )
             }
             IosButton(stringResource(R.string.app_refresh_widgets), accent) {
