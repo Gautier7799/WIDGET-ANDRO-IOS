@@ -24,7 +24,6 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -98,7 +97,7 @@ class MonthCalendarWidget : GlanceAppWidget() {
             Spacer(modifier = GlanceModifier.height(2.dp))
             weeks.forEach { week ->
                 Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    week.forEach { day -> DayCell(day) }
+                    week.forEach { day -> DayCell(day, GlanceModifier.defaultWeight()) }
                     repeat(7 - week.size) {
                         Box(modifier = GlanceModifier.defaultWeight()) {}
                     }
@@ -108,9 +107,9 @@ class MonthCalendarWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun DayCell(day: MonthDay) {
+    private fun DayCell(day: MonthDay, modifier: GlanceModifier) {
         Box(
-            modifier = GlanceModifier.defaultWeight().height(28.dp),
+            modifier = modifier.height(28.dp),
             contentAlignment = Alignment.Center,
         ) {
             val background = if (day.isToday) {
