@@ -11,9 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The pull_request merge ref is not always fetchable right after a PR is
-          # created; build the head commit instead.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Build the branch head instead of the pull request merge ref, which is
+          # not always fetchable right after a PR is created.
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
