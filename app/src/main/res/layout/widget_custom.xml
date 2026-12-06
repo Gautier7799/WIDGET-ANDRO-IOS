@@ -5,46 +5,53 @@
     android:layout_height="match_parent"
     android:background="@drawable/custom_widget_bg_light"
     android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:orientation="horizontal"
+    android:padding="14dp">
 
     <TextClock
         android:id="@+id/custom_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
         android:format12Hour="h:mm"
         android:format24Hour="H:mm"
         android:includeFontPadding="false"
         android:textColor="@color/calendar_day"
-        android:textSize="42sp"
+        android:textSize="40sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/custom_date"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/calendar_month"
-        android:textSize="12sp" />
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/custom_battery"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/calendar_day"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/custom_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/calendar_month"
+            android:textSize="12sp" />
 
-    <TextView
-        android:id="@+id/custom_weather"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/calendar_month"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/custom_battery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/calendar_day"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/custom_weather"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/calendar_month"
+            android:textSize="13sp" />
+    </LinearLayout>
 </LinearLayout>
