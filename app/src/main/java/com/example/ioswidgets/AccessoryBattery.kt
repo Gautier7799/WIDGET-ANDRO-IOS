@@ -15,19 +15,26 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
+import kotlin.math.min
 
 data class AccessoryDevice(val name: String, val address: String)
 
 object AccessoryStore {
     private const val PREFS = "accessory_widget"
     private const val CACHE_MILLIS = 10 * 60 * 1000L
+    private const val IMAGE_FILE = "accessory_device.png"
 
     fun save(context: Context, appWidgetId: Int, device: AccessoryDevice) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -76,6 +83,39 @@ object AccessoryStore {
         val time = prefs.getLong("time_$appWidgetId", 0L)
         if (System.currentTimeMillis() - time > CACHE_MILLIS) return null
         return prefs.getInt("level_$appWidgetId", -1).takeIf { it in 0..100 }
+    }
+
+    fun saveImage(context: Context, uri: Uri): Boolean = runCatching {
+        val bitmap = context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it)
+        } ?: return@runCatching false
+        val scaled = scaleImage(bitmap, 256)
+        FileOutputStream(File(context.filesDir, IMAGE_FILE)).use {
+            scaled.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        true
+    }.getOrDefault(false)
+
+    fun loadImage(context: Context): Bitmap? = runCatching {
+        val file = File(context.filesDir, IMAGE_FILE)
+        if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+    }.getOrNull()
+
+    fun clearImage(context: Context) {
+        File(context.filesDir, IMAGE_FILE).delete()
+    }
+
+    private fun scaleImage(bitmap: Bitmap, max: Int): Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        if (width <= max && height <= max) return bitmap
+        val ratio = min(max.toFloat() / width, max.toFloat() / height)
+        return Bitmap.createScaledBitmap(
+            bitmap,
+            (width * ratio).toInt().coerceAtLeast(1),
+            (height * ratio).toInt().coerceAtLeast(1),
+            true,
+        )
     }
 
     fun delete(context: Context, appWidgetId: Int) {

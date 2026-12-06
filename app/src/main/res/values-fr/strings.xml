@@ -104,4 +104,7 @@
     <string name="accessory_test">Tester la batterie</string>
     <string name="accessory_testing">Lecture de la batterie…</string>
     <string name="accessory_test_result">Résultat : %1$s</string>
+
+    <string name="accessory_choose_image">Choisir l’image du widget</string>
+    <string name="accessory_remove_image">Supprimer l’image</string>
 </resources>

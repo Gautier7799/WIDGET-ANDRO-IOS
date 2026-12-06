@@ -9,6 +9,7 @@ package com.example.ioswidgets
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -17,11 +18,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -29,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,12 +57,19 @@ internal fun AccessorySettingsCard(
     var selected by remember { mutableStateOf(AccessoryStore.loadDefault(context)) }
     var result by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
+    var imageVersion by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+    val customImage = remember(imageVersion) { AccessoryStore.loadImage(context) }
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { allowed ->
         granted = allowed
         devices = if (allowed) AccessoryBatteryReader.bondedDevices(context) else emptyList()
+    }
+    val imageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent(),
+    ) { uri ->
+        if (uri != null && AccessoryStore.saveImage(context, uri)) imageVersion++
     }
 
     Column(
@@ -112,6 +124,29 @@ internal fun AccessorySettingsCard(
                         Text(text = device.name, color = primaryText, fontSize = 14.sp)
                         Text(text = device.address, color = secondaryText, fontSize = 10.sp)
                     }
+                }
+            }
+            if (customImage != null) {
+                Image(
+                    bitmap = customImage.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp),
+                )
+            }
+            IosButton(stringResource(R.string.accessory_choose_image), accent) {
+                imageLauncher.launch("image/*")
+            }
+            if (customImage != null) {
+                TextButton(
+                    onClick = {
+                        AccessoryStore.clearImage(context)
+                        imageVersion++
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.accessory_remove_image),
+                        color = secondaryText,
+                    )
                 }
             }
             IosButton(stringResource(R.string.accessory_test), accent) {

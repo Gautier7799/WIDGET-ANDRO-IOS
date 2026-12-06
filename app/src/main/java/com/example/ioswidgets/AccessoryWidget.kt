@@ -7,6 +7,7 @@
 package com.example.ioswidgets
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -46,20 +47,23 @@ class AccessoryWidget : GlanceAppWidget() {
                     AccessoryStore.saveBattery(context, appWidgetId, value)
                 }
         }
-        provideContent { Content(device, level) }
+        val customImage = AccessoryStore.loadImage(context)
+        provideContent { Content(device, level, customImage) }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        provideContent { Content(AccessoryDevice("AirPods", ""), 80) }
+        provideContent { Content(AccessoryDevice("AirPods", ""), 80, null) }
     }
 
     override val previewSizeMode: PreviewSizeMode =
         SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
 
     @Composable
-    private fun Content(device: AccessoryDevice?, level: Int?) {
+    private fun Content(device: AccessoryDevice?, level: Int?, customImage: Bitmap?) {
         val none = LocalContext.current.getString(R.string.accessory_none)
         val unknown = LocalContext.current.getString(R.string.accessory_unknown)
+        val imageProvider = customImage?.let { ImageProvider(it) }
+            ?: ImageProvider(R.drawable.ic_headphones)
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
@@ -71,9 +75,9 @@ class AccessoryWidget : GlanceAppWidget() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Image(
-                provider = ImageProvider(R.drawable.ic_headphones),
+                provider = imageProvider,
                 contentDescription = null,
-                modifier = GlanceModifier.size(22.dp),
+                modifier = GlanceModifier.size(if (customImage != null) 30.dp else 22.dp),
             )
             Text(
                 text = device?.name ?: none,

@@ -104,4 +104,7 @@
     <string name="accessory_test">اختبر البطارية</string>
     <string name="accessory_testing">جارٍ قراءة البطارية…</string>
     <string name="accessory_test_result">النتيجة: %1$s</string>
+
+    <string name="accessory_choose_image">اختر صورة الويدجت</string>
+    <string name="accessory_remove_image">إزالة الصورة</string>
 </resources>

@@ -34,6 +34,8 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
   `BLUETOOTH_CONNECT` permission; accessories that do not expose that service show
   "Battery unavailable". The app screen has a device picker and a **Test battery** button so you can
   verify the read before adding the widget; the widget falls back to the device selected there.
+  You can also pick a custom PNG (for example a generated Mibro product render) with **Choose widget
+  image**; it is copied into the app and shown inside the widget.
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).
