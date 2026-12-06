@@ -32,7 +32,8 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
 - **Smart accessory**: lists your bonded Bluetooth devices, reads the standard Battery Service
   (0x180F / 0x2A19) over GATT, and caches the result for 10 minutes. It needs the
   `BLUETOOTH_CONNECT` permission; accessories that do not expose that service show
-  "Battery unavailable".
+  "Battery unavailable". The app screen has a device picker and a **Test battery** button so you can
+  verify the read before adding the widget; the widget falls back to the device selected there.
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).

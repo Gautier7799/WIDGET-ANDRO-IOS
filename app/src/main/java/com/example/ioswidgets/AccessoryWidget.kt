@@ -66,10 +66,15 @@ class AccessoryWidget : GlanceAppWidget() {
                 .clickable(actionStartActivity<MainActivity>())
                 .background(ColorProvider(R.color.calendar_card_background))
                 .cornerRadius(22.dp)
-                .padding(12.dp),
+                .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Image(
+                provider = ImageProvider(R.drawable.ic_headphones),
+                contentDescription = null,
+                modifier = GlanceModifier.size(22.dp),
+            )
             Text(
                 text = device?.name ?: none,
                 style = TextStyle(
@@ -81,7 +86,7 @@ class AccessoryWidget : GlanceAppWidget() {
             Image(
                 provider = ImageProvider(BatteryRing.draw(level ?: 0, false)),
                 contentDescription = null,
-                modifier = GlanceModifier.size(80.dp),
+                modifier = GlanceModifier.size(72.dp),
             )
             Text(
                 text = level?.let { "$it%" } ?: unknown,

@@ -99,4 +99,9 @@
     <string name="accessory_unknown">Battery unavailable</string>
     <string name="app_accessory_title">Smart accessory battery</string>
     <string name="app_add_accessory_widget">Add smart accessory widget</string>
+
+    <string name="accessory_choose_hint">Tap a device to select it. The widget uses this device.</string>
+    <string name="accessory_test">Test battery</string>
+    <string name="accessory_testing">Reading battery…</string>
+    <string name="accessory_test_result">Result: %1$s</string>
 </resources>

@@ -1,0 +1,146 @@
+/*
+ * Copyright 2026, GAIDI AMJED
+ *
+ * Licensed under the MIT License. See the LICENSE file for details.
+ */
+
+package com.example.ioswidgets
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun AccessorySettingsCard(
+    accent: Color,
+    primaryText: Color,
+    secondaryText: Color,
+) {
+    val context = LocalContext.current
+    val card = if (isSystemInDarkTheme()) Color(0xFF1C1C1E) else Color.White
+    var granted by remember { mutableStateOf(AccessoryBatteryReader.hasPermission(context)) }
+    var devices by remember {
+        mutableStateOf(
+            if (granted) AccessoryBatteryReader.bondedDevices(context) else emptyList(),
+        )
+    }
+    var selected by remember { mutableStateOf(AccessoryStore.loadDefault(context)) }
+    var result by remember { mutableStateOf<String?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { allowed ->
+        granted = allowed
+        devices = if (allowed) AccessoryBatteryReader.bondedDevices(context) else emptyList()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(card, RoundedCornerShape(22.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (!granted) {
+            Text(
+                text = stringResource(R.string.accessory_permission_denied),
+                color = secondaryText,
+                fontSize = 13.sp,
+            )
+            IosButton(stringResource(R.string.accessory_permission), accent) {
+                launcher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+            }
+        } else if (devices.isEmpty()) {
+            Text(
+                text = stringResource(R.string.accessory_no_devices),
+                color = secondaryText,
+                fontSize = 13.sp,
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.accessory_choose_hint),
+                color = secondaryText,
+                fontSize = 12.sp,
+            )
+            devices.forEach { device ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            selected = device
+                            AccessoryStore.saveDefault(context, device)
+                            result = null
+                        }
+                        .padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = selected?.address == device.address,
+                        onClick = {
+                            selected = device
+                            AccessoryStore.saveDefault(context, device)
+                            result = null
+                        },
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = device.name, color = primaryText, fontSize = 14.sp)
+                        Text(text = device.address, color = secondaryText, fontSize = 10.sp)
+                    }
+                }
+            }
+            IosButton(stringResource(R.string.accessory_test), accent) {
+                val device = selected
+                if (device != null) {
+                    testing = true
+                    result = null
+                    scope.launch {
+                        val level = AccessoryBatteryReader.read(context, device.address)
+                        testing = false
+                        result = level?.let { "$it%" }
+                            ?: context.getString(R.string.accessory_unknown)
+                    }
+                }
+            }
+            if (testing) {
+                Text(
+                    text = stringResource(R.string.accessory_testing),
+                    color = secondaryText,
+                    fontSize = 12.sp,
+                )
+            }
+            result?.let {
+                Text(
+                    text = stringResource(R.string.accessory_test_result, it),
+                    color = primaryText,
+                    fontSize = 13.sp,
+                )
+            }
+        }
+    }
+}

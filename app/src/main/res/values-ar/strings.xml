@@ -99,4 +99,9 @@
     <string name="accessory_unknown">البطارية غير متاحة</string>
     <string name="app_accessory_title">بطارية السماعة الذكية</string>
     <string name="app_add_accessory_widget">أضف ويدجت السماعة الذكية</string>
+
+    <string name="accessory_choose_hint">اضغط على جهاز لاختياره. سيستخدمه الويدجت.</string>
+    <string name="accessory_test">اختبر البطارية</string>
+    <string name="accessory_testing">جارٍ قراءة البطارية…</string>
+    <string name="accessory_test_result">النتيجة: %1$s</string>
 </resources>

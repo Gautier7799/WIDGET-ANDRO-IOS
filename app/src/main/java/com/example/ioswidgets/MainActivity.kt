@@ -245,6 +245,7 @@ private fun MainScreen(
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
             )
+            AccessorySettingsCard(accent, primaryText, secondaryText)
             if (canPinWidget) {
                 IosButton(
                     stringResource(R.string.app_add_accessory_widget),

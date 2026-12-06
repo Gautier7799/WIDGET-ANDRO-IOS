@@ -36,12 +36,31 @@ object AccessoryStore {
             .remove("level_$appWidgetId")
             .remove("time_$appWidgetId")
             .apply()
+        saveDefault(context, device)
+    }
+
+    fun saveDefault(context: Context, device: AccessoryDevice) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("default_name", device.name)
+            .putString("default_address", device.address)
+            .apply()
+    }
+
+    fun loadDefault(context: Context): AccessoryDevice? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val address = prefs.getString("default_address", null) ?: return null
+        val name = prefs.getString("default_name", null) ?: address
+        return AccessoryDevice(name, address)
     }
 
     fun load(context: Context, appWidgetId: Int): AccessoryDevice? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val address = prefs.getString("address_$appWidgetId", null) ?: return null
-        val name = prefs.getString("name_$appWidgetId", null) ?: address
+        val address = prefs.getString("address_$appWidgetId", null)
+            ?: prefs.getString("default_address", null)
+            ?: return null
+        val name = prefs.getString("name_$appWidgetId", null)
+            ?: prefs.getString("default_name", null)
+            ?: address
         return AccessoryDevice(name, address)
     }
 
@@ -90,7 +109,17 @@ object AccessoryBatteryReader {
         return value.takeIf { it in 0..100 }
     }
 
-    suspend fun read(context: Context, address: String): Int? = withContext(Dispatchers.IO) {
+    suspend fun read(context: Context, address: String): Int? {
+        val le = readWithTransport(context, address, BluetoothDevice.TRANSPORT_LE)
+        if (le != null) return le
+        return readWithTransport(context, address, BluetoothDevice.TRANSPORT_AUTO)
+    }
+
+    private suspend fun readWithTransport(
+        context: Context,
+        address: String,
+        transport: Int,
+    ): Int? = withContext(Dispatchers.IO) {
         runCatching {
             if (!hasPermission(context)) return@runCatching null
             val manager = context.getSystemService(BluetoothManager::class.java)
@@ -158,9 +187,9 @@ object AccessoryBatteryReader {
                 }
             }
 
-            val gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
+            val gatt = device.connectGatt(context, false, callback, transport)
                 ?: return@runCatching null
-            val result = withTimeoutOrNull(12_000) { deferred.await() }
+            val result = withTimeoutOrNull(8_000) { deferred.await() }
             runCatching { gatt.close() }
             result
         }.getOrNull()
