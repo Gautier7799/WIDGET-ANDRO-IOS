@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iOS Widgets</string>
+    <string name="app_subtitle">بطاقة تقويم بأسلوب iOS لشاشتك الرئيسية.</string>
+    <string name="app_add_widget">أضف إلى الشاشة الرئيسية</string>
+    <string name="app_pin_unsupported">لإضافة الودجت، اضغط مطوّلًا على الشاشة الرئيسية ثم اختر «الودجات».</string>
+    <string name="app_how_to">أضفه إلى شاشتك الرئيسية</string>
+    <string name="app_steps">١. اضغط مطوّلًا على مساحة فارغة في الشاشة الرئيسية.\n٢. اضغط على «الودجات».\n٣. اختر «iOS Calendar» واسحب البطاقة إلى مكانها.</string>
+    <string name="app_note">يتابع الودجت لغة جهازك ومظهره، ويتحدّث عند منتصف الليل وكل ٣٠ دقيقة.</string>
+
+    <string name="calendar_widget_label">تقويم iOS</string>
+    <string name="calendar_widget_desc">ويدجت تقويم بأسلوب iOS</string>
+    <string name="calendar_preview_weekday">الاثنين</string>
+    <string name="calendar_preview_day">٩</string>
+    <string name="calendar_preview_month">يونيو</string>
+</resources>

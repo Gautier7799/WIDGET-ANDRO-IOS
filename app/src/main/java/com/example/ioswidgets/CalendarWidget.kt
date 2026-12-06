@@ -25,7 +25,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import java.time.LocalDate
-import java.time.format.TextStyle as DateTextStyle
 import java.util.Locale
 
 /** A small iOS-style calendar widget: weekday in red, big day number, month in gray. */
@@ -39,10 +38,8 @@ class CalendarWidget : GlanceAppWidget() {
     private fun Content() {
         val today = LocalDate.now()
         val locale = Locale.getDefault()
-        val weekday = today.dayOfWeek
-            .getDisplayName(DateTextStyle.FULL, locale)
-            .uppercase(locale)
-        val month = today.month.getDisplayName(DateTextStyle.FULL, locale)
+        val weekday = CalendarText.weekday(today, locale)
+        val month = CalendarText.month(today, locale)
 
         Column(
             modifier = GlanceModifier

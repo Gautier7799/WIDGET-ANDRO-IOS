@@ -6,12 +6,176 @@
 
 package com.example.ioswidgets
 
-import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.util.Locale
 
-class MainActivity : Activity() {
+private val IosRed = Color(0xFFFF3B30)
+private val IosRedDark = Color(0xFFFF453A)
+private val IosGray = Color(0xFF8E8E93)
+
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        enableEdgeToEdge()
+
+        val canPinWidget =
+            getSystemService(AppWidgetManager::class.java)?.isRequestPinAppWidgetSupported == true
+        setContent {
+            MaterialTheme(
+                colorScheme = if (isSystemInDarkTheme()) {
+                    darkColorScheme(primary = IosRedDark)
+                } else {
+                    lightColorScheme(primary = IosRed)
+                },
+            ) {
+                MainScreen(canPinWidget = canPinWidget, onPinWidget = ::requestPinWidget)
+            }
+        }
+    }
+
+    private fun requestPinWidget() {
+        val manager = getSystemService(AppWidgetManager::class.java) ?: return
+        if (!manager.isRequestPinAppWidgetSupported) return
+        val provider = ComponentName(this, CalendarWidgetReceiver::class.java)
+        runCatching { manager.requestPinAppWidget(provider, null, null) }
+    }
+}
+
+@Composable
+private fun MainScreen(canPinWidget: Boolean, onPinWidget: () -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.app_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+
+            CalendarCardPreview()
+
+            if (canPinWidget) {
+                Button(onClick = onPinWidget, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.app_add_widget))
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.app_pin_unsupported),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.app_how_to),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = stringResource(R.string.app_steps),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.app_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CalendarCardPreview() {
+    val today = LocalDate.now()
+    val locale = Locale.getDefault()
+    val darkTheme = isSystemInDarkTheme()
+    val cardColor = if (darkTheme) Color(0xFF1C1C1E) else Color.White
+    val dayColor = if (darkTheme) Color.White else Color.Black
+    val accent = if (darkTheme) IosRedDark else IosRed
+
+    Box(
+        modifier = Modifier
+            .width(160.dp)
+            .height(160.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(14.dp),
+        contentAlignment = Alignment.TopStart,
+    ) {
+        Column {
+            Text(
+                text = CalendarText.weekday(today, locale),
+                color = accent,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = today.dayOfMonth.toString(),
+                color = dayColor,
+                fontSize = 52.sp,
+                fontWeight = FontWeight.Medium,
+                lineHeight = 56.sp,
+            )
+            Text(
+                text = CalendarText.month(today, locale),
+                color = IosGray,
+                fontSize = 12.sp,
+            )
+        }
     }
 }

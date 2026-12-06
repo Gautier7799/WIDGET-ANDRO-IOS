@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iOS Widgets</string>
+    <string name="app_subtitle">Une carte calendrier façon iOS pour votre écran d\'accueil.</string>
+    <string name="app_add_widget">Ajouter à l\'écran d\'accueil</string>
+    <string name="app_pin_unsupported">Pour ajouter le widget, appuyez longuement sur l\'écran d\'accueil puis choisissez Widgets.</string>
+    <string name="app_how_to">Ajoutez-le à votre écran d\'accueil</string>
+    <string name="app_steps">1. Appuyez longuement sur un espace vide de l\'écran d\'accueil.\n2. Touchez Widgets.\n3. Choisissez iOS Calendar et faites glisser la carte.</string>
+    <string name="app_note">Le widget suit la langue et le thème de l\'appareil. Il s\'actualise à minuit et toutes les 30 minutes.</string>
+
+    <string name="calendar_widget_label">Calendrier iOS</string>
+    <string name="calendar_widget_desc">Widget calendrier façon iOS</string>
+    <string name="calendar_preview_weekday">LUNDI</string>
+    <string name="calendar_preview_day">9</string>
+    <string name="calendar_preview_month">juin</string>
+</resources>

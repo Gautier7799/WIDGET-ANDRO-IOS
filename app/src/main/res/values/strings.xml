@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">iOS Widgets</string>
     <string name="app_subtitle">An iOS-style calendar card for your home screen.</string>
+    <string name="app_add_widget">Add to home screen</string>
+    <string name="app_pin_unsupported">To add the widget, long-press the home screen and choose Widgets.</string>
     <string name="app_how_to">Add it to your home screen</string>
     <string name="app_steps">1. Long-press an empty spot on the home screen.\n2. Tap Widgets.\n3. Pick iOS Calendar and drag the card where you want it.</string>
     <string name="app_note">The widget follows your device language and theme. It refreshes at midnight and every 30 minutes.</string>
