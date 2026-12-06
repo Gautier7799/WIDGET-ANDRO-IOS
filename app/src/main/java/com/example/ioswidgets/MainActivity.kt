@@ -18,13 +18,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -43,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import java.time.format.TextStyle
 import java.util.Locale
 
 private val IosRed = Color(0xFFFF3B30)
@@ -70,21 +75,31 @@ class MainActivity : ComponentActivity() {
                     lightColorScheme(primary = IosRed)
                 },
             ) {
-                MainScreen(darkTheme = darkTheme, canPinWidget = canPinWidget, onPinWidget = ::requestPinWidget)
+                MainScreen(
+                    darkTheme = darkTheme,
+                    canPinWidget = canPinWidget,
+                    onPinDateWidget = { pinWidget(CalendarWidgetReceiver::class.java) },
+                    onPinMonthWidget = { pinWidget(MonthCalendarWidgetReceiver::class.java) },
+                )
             }
         }
     }
 
-    private fun requestPinWidget() {
+    private fun pinWidget(receiver: Class<*>) {
         val manager = getSystemService(AppWidgetManager::class.java) ?: return
         if (!manager.isRequestPinAppWidgetSupported) return
-        val provider = ComponentName(this, CalendarWidgetReceiver::class.java)
+        val provider = ComponentName(this, receiver)
         runCatching { manager.requestPinAppWidget(provider, null, null) }
     }
 }
 
 @Composable
-private fun MainScreen(darkTheme: Boolean, canPinWidget: Boolean, onPinWidget: () -> Unit) {
+private fun MainScreen(
+    darkTheme: Boolean,
+    canPinWidget: Boolean,
+    onPinDateWidget: () -> Unit,
+    onPinMonthWidget: () -> Unit,
+) {
     val background = if (darkTheme) IosBackgroundDark else IosBackground
     val cardColor = if (darkTheme) IosCardDark else IosCard
     val primaryText = if (darkTheme) Color.White else Color.Black
@@ -99,7 +114,7 @@ private fun MainScreen(darkTheme: Boolean, canPinWidget: Boolean, onPinWidget: (
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -119,25 +134,32 @@ private fun MainScreen(darkTheme: Boolean, canPinWidget: Boolean, onPinWidget: (
                 )
             }
 
-            CalendarCardPreview(darkTheme = darkTheme)
+            DateCardPreview(darkTheme = darkTheme)
 
             if (canPinWidget) {
-                Button(
-                    onClick = onPinWidget,
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accent,
-                        contentColor = Color.White,
-                    ),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_add_widget),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                IosButton(
+                    text = stringResource(R.string.app_add_widget),
+                    color = accent,
+                    onClick = onPinDateWidget,
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.app_month_title),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                color = primaryText,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+            )
+
+            MonthCardPreview(darkTheme = darkTheme)
+
+            if (canPinWidget) {
+                IosButton(
+                    text = stringResource(R.string.app_add_month_widget),
+                    color = accent,
+                    onClick = onPinMonthWidget,
+                )
             } else {
                 Text(
                     text = stringResource(R.string.app_pin_unsupported),
@@ -180,7 +202,20 @@ private fun MainScreen(darkTheme: Boolean, canPinWidget: Boolean, onPinWidget: (
 }
 
 @Composable
-private fun CalendarCardPreview(darkTheme: Boolean) {
+private fun IosButton(text: String, color: Color, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(50.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White),
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun DateCardPreview(darkTheme: Boolean) {
     val today = LocalDate.now()
     val locale = Locale.getDefault()
     val cardColor = if (darkTheme) IosCardDark else IosCard
@@ -214,6 +249,83 @@ private fun CalendarCardPreview(darkTheme: Boolean) {
                 color = IosGray,
                 fontSize = 12.sp,
             )
+        }
+    }
+}
+
+@Composable
+private fun MonthCardPreview(darkTheme: Boolean) {
+    val today = LocalDate.now()
+    val locale = Locale.getDefault()
+    val cardColor = if (darkTheme) IosCardDark else IosCard
+    val primaryText = if (darkTheme) Color.White else Color.Black
+    val secondaryText = if (darkTheme) IosGrayDark else IosGray
+    val accent = if (darkTheme) IosRedDark else IosRed
+    val labels = MonthGrid.weekdayLabels(locale)
+    val weeks = MonthGrid.weeks(today, locale)
+    val month = today.month.getDisplayName(TextStyle.FULL, locale).uppercase(locale)
+
+    Column(
+        modifier = Modifier
+            .width(230.dp)
+            .height(230.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = month,
+            color = accent,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            labels.forEach { label ->
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    color = primaryText,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        weeks.forEach { week ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                week.forEach { day ->
+                    Box(
+                        modifier = Modifier.weight(1f).height(22.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(19.dp)
+                                .then(
+                                    if (day.isToday) {
+                                        Modifier.background(accent, CircleShape)
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = day.dayOfMonth.toString(),
+                                color = when {
+                                    day.isToday -> Color.White
+                                    day.isCurrentMonth -> primaryText
+                                    else -> secondaryText
+                                },
+                                fontSize = 9.sp,
+                            )
+                        }
+                    }
+                }
+                repeat(7 - week.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
         }
     }
 }

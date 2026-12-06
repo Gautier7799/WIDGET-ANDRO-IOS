@@ -4,6 +4,7 @@
     <color name="calendar_accent">#FF3B30</color>
     <color name="calendar_day">#000000</color>
     <color name="calendar_month">#8E8E93</color>
+    <color name="calendar_today_text">#FFFFFF</color>
     <color name="app_background">#F2F2F7</color>
     <color name="ic_launcher_background">#FF3B30</color>
 </resources>

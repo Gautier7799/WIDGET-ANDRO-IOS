@@ -13,4 +13,9 @@
     <string name="calendar_preview_weekday">MONDAY</string>
     <string name="calendar_preview_day">9</string>
     <string name="calendar_preview_month">June</string>
+
+    <string name="month_widget_label">iOS Month Calendar</string>
+    <string name="month_widget_desc">iOS-style month calendar widget</string>
+    <string name="app_month_title">Month calendar</string>
+    <string name="app_add_month_widget">Add month calendar</string>
 </resources>

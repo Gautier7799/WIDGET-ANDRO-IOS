@@ -13,4 +13,9 @@
     <string name="calendar_preview_weekday">الاثنين</string>
     <string name="calendar_preview_day">٩</string>
     <string name="calendar_preview_month">يونيو</string>
+
+    <string name="month_widget_label">تقويم الشهر</string>
+    <string name="month_widget_desc">ويدجت تقويم شهري بأسلوب iOS</string>
+    <string name="app_month_title">تقويم الشهر</string>
+    <string name="app_add_month_widget">أضف تقويم الشهر</string>
 </resources>

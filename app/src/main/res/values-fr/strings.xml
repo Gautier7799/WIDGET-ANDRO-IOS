@@ -13,4 +13,9 @@
     <string name="calendar_preview_weekday">LUNDI</string>
     <string name="calendar_preview_day">9</string>
     <string name="calendar_preview_month">juin</string>
+
+    <string name="month_widget_label">Calendrier du mois</string>
+    <string name="month_widget_desc">Widget calendrier mensuel façon iOS</string>
+    <string name="app_month_title">Calendrier du mois</string>
+    <string name="app_add_month_widget">Ajouter le calendrier du mois</string>
 </resources>
