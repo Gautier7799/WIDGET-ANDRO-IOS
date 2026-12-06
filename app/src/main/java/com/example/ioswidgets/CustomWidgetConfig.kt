@@ -67,7 +67,7 @@ object CustomAccent {
 
 /** Offline stand-in for Android 17's "Create My Widget": turns a description into a config. */
 object CustomWidgetDescription {
-    private val clockWords = listOf("ساعة", "وقت", "clock", "time", "heure", "montre")
+    private val clockWords = listOf("ساعة", "وقت", "clock", "time", "heure", "horloge", "montre")
     private val dateWords = listOf("تاريخ", "تقويم", "date", "calendar", "calendrier")
     private val batteryWords = listOf("بطارية", "طاقة", "battery", "batterie", "power")
     private val weatherWords = listOf("طقس", "جو", "حرارة", "weather", "météo", "meteo", "temp")

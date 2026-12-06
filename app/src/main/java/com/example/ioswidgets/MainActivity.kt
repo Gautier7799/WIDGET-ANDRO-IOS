@@ -478,6 +478,11 @@ private fun WeatherCardPreview(darkTheme: Boolean, refreshKey: Int) {
     val secondaryText = if (darkTheme) IosGrayDark else IosGray
     val code = weather?.code ?: 2
     val isDay = weather?.isDay ?: true
+    val city = weather?.city ?: "—"
+    val temperature = weather?.let { "${it.temperature}°" } ?: "—°"
+    val condition = weather?.let {
+        context.getString(WeatherCode.labelRes(WeatherCode.kind(it.code)))
+    } ?: stringResource(R.string.weather_set_city)
 
     Row(
         modifier = Modifier
@@ -489,19 +494,19 @@ private fun WeatherCardPreview(darkTheme: Boolean, refreshKey: Int) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = weather?.city ?: "Cupertino",
+                text = city,
                 color = secondaryText,
                 fontSize = 12.sp,
                 maxLines = 1,
             )
             Text(
-                text = "${weather?.temperature ?: 21}°",
+                text = temperature,
                 color = primaryText,
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = stringResource(WeatherCode.labelRes(WeatherCode.kind(code))),
+                text = condition,
                 color = secondaryText,
                 fontSize = 13.sp,
                 maxLines = 1,
