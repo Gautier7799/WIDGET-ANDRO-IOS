@@ -4,7 +4,7 @@
  * Licensed under the MIT License. See the LICENSE file for details.
  */
 
-package com.example.ioswidget
+package com.example.ioswidgets
 
 import android.app.Activity
 import android.os.Bundle

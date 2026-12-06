@@ -1,0 +1,81 @@
+/*
+ * Copyright 2026, GAIDI AMJED
+ *
+ * Licensed under the MIT License. See the LICENSE file for details.
+ */
+
+package com.example.ioswidgets
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Column
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.padding
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import java.time.LocalDate
+import java.time.format.TextStyle as DateTextStyle
+import java.util.Locale
+
+/** A small iOS-style calendar widget: weekday in red, big day number, month in gray. */
+class CalendarWidget : GlanceAppWidget() {
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        provideContent { Content() }
+    }
+
+    @Composable
+    private fun Content() {
+        val today = LocalDate.now()
+        val locale = Locale.getDefault()
+        val weekday = today.dayOfWeek
+            .getDisplayName(DateTextStyle.FULL, locale)
+            .uppercase(locale)
+        val month = today.month.getDisplayName(DateTextStyle.FULL, locale)
+
+        Column(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .background(ColorProvider(R.color.calendar_card_background))
+                .cornerRadius(22.dp)
+                .padding(14.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalAlignment = Alignment.Start,
+        ) {
+            Text(
+                text = weekday,
+                style = TextStyle(
+                    color = ColorProvider(R.color.calendar_accent),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+            Text(
+                text = today.dayOfMonth.toString(),
+                style = TextStyle(
+                    color = ColorProvider(R.color.calendar_day),
+                    fontSize = 52.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+            )
+            Text(
+                text = month,
+                style = TextStyle(
+                    color = ColorProvider(R.color.calendar_month),
+                    fontSize = 12.sp,
+                ),
+            )
+        }
+    }
+}

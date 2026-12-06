@@ -7,12 +7,12 @@ plugins {
 }
 
 android {
-    namespace = "com.example.ioswidget"
+    namespace = "com.example.ioswidgets"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.ioswidget"
-        minSdk = 26
+        applicationId = "com.example.ioswidgets"
+        minSdk = 31
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -31,6 +31,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
     }
 }
 

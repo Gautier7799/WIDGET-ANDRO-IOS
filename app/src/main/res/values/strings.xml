@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">iOS Widget</string>
-    <string name="app_subtitle">A clock and date card for your home screen, styled after iOS.</string>
+    <string name="app_name">iOS Widgets</string>
+    <string name="app_subtitle">An iOS-style calendar card for your home screen.</string>
     <string name="app_how_to">Add it to your home screen</string>
-    <string name="app_steps">1. Long-press an empty spot on the home screen.\n2. Tap Widgets.\n3. Pick iOS Style and drag the card where you want it.</string>
-    <string name="app_note">The time updates every minute. The date follows your device language and updates on its own.</string>
+    <string name="app_steps">1. Long-press an empty spot on the home screen.\n2. Tap Widgets.\n3. Pick iOS Calendar and drag the card where you want it.</string>
+    <string name="app_note">The widget follows your device language and theme. It refreshes at midnight and every 30 minutes.</string>
 
-    <string name="ios_widget_label">iOS Style</string>
-    <string name="ios_widget_description">Clock and date card in the iOS style</string>
-    <string name="ios_widget_now">Now</string>
-    <string name="ios_widget_preview_day">MONDAY</string>
-    <string name="ios_widget_preview_date">9 June</string>
-    <string name="ios_widget_preview_time">10:09</string>
+    <string name="calendar_widget_label">iOS Calendar</string>
+    <string name="calendar_widget_desc">iOS-style calendar widget</string>
+    <string name="calendar_preview_weekday">MONDAY</string>
+    <string name="calendar_preview_day">9</string>
+    <string name="calendar_preview_month">June</string>
 </resources>

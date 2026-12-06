@@ -7,7 +7,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.IosWidget">
+        android:theme="@style/Theme.IosWidgets">
 
         <activity
             android:name=".MainActivity"
@@ -19,15 +19,17 @@
         </activity>
 
         <receiver
-            android:name=".IosStyleWidgetReceiver"
+            android:name=".CalendarWidgetReceiver"
             android:exported="false"
-            android:label="@string/ios_widget_label">
+            android:label="@string/calendar_widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/ios_widget_info" />
+                android:resource="@xml/calendar_widget_info" />
         </receiver>
     </application>
 

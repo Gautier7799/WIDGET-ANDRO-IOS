@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ios_widget_card_background">#1C1C1E</color>
-    <color name="ios_widget_chip_background">#2C2C2E</color>
-    <color name="ios_widget_primary">#FFFFFF</color>
-    <color name="ios_widget_secondary">#8E8E93</color>
-    <color name="ios_widget_accent">#FF453A</color>
+    <color name="calendar_card_background">#1C1C1E</color>
+    <color name="calendar_accent">#FF453A</color>
+    <color name="calendar_day">#FFFFFF</color>
+    <color name="calendar_month">#8E8E93</color>
 </resources>
