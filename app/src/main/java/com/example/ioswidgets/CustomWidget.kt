@@ -107,11 +107,17 @@ class CustomWidget : GlanceAppWidget() {
                 context.getString(R.string.weather_set_city)
             },
         )
-        views.setInt(
-            R.id.custom_root,
-            "setBackgroundResource",
-            if (dark) R.drawable.custom_widget_bg_dark else R.drawable.custom_widget_bg_light,
-        )
+        val background = when (config.theme) {
+            CustomTheme.GLASS ->
+                if (dark) R.drawable.custom_widget_bg_glass_dark else R.drawable.custom_widget_bg_glass_light
+            CustomTheme.GRADIENT ->
+                if (dark) R.drawable.custom_widget_bg_gradient_dark else R.drawable.custom_widget_bg_gradient_light
+            CustomTheme.LIGHT -> R.drawable.custom_widget_bg_light
+            CustomTheme.DARK -> R.drawable.custom_widget_bg_dark
+            CustomTheme.SYSTEM ->
+                if (dark) R.drawable.custom_widget_bg_dark else R.drawable.custom_widget_bg_light
+        }
+        views.setInt(R.id.custom_root, "setBackgroundResource", background)
 
         val openApp = PendingIntent.getActivity(
             context,
@@ -126,7 +132,8 @@ class CustomWidget : GlanceAppWidget() {
     private fun isDark(context: Context, theme: CustomTheme): Boolean = when (theme) {
         CustomTheme.LIGHT -> false
         CustomTheme.DARK -> true
-        CustomTheme.SYSTEM -> context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        CustomTheme.SYSTEM, CustomTheme.GLASS, CustomTheme.GRADIENT ->
+            context.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
 }

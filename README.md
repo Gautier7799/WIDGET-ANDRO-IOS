@@ -10,7 +10,8 @@ An Android app with eight iOS-style widgets, including a Create My Widget builde
 5. **Digital clock** (2x2): a digital clock with the localized date.
 6. **Analog clock** (2x2): the classic iOS clock face with hour, minute and red second hands.
 7. **Create My Widget** (4x2): describe a widget or pick clock, date, battery and weather, choose a
-   light/dark style and an accent color, preview it, and add it to the home or lock screen.
+   light/dark/glass/gradient style and an accent color, use a template (Daily, Focus, Weather, Full,
+   Night, Minimal), preview it, and add it to the home or lock screen.
 8. **Smart accessory** (2x2): the battery of a paired Bluetooth headset or watch, read from the
    standard Bluetooth LE Battery Service.
 
@@ -25,10 +26,11 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
   shows the real percentage and charging state, and refreshes live while the app process is alive
   plus on power-connected and battery-low broadcasts.
 - **Weather**: fetches current conditions from [Open-Meteo](https://open-meteo.com/) (no API key)
-  for a city saved in the app, the device's last known location, or an approximate IP-based
-  location when nothing is configured. The IP lookup tries ipapi.co, ipinfo.io and ipwho.is, then
-  falls back to the device time zone's city. It caches the result for 30 minutes and refreshes every
-  30 minutes.
+  for a city saved in the app, the device's current/last location, or an approximate IP-based
+  location when nothing is configured. The picker has an offline list of Algerian, Arab and world
+  cities with Arabic/French aliases, an online geocoding search, and a GPS button. The IP lookup
+  tries ipapi.co, ipinfo.io and ipwho.is, then falls back to the device time zone's city. It caches
+  the result for 30 minutes and refreshes every 30 minutes.
 - **Smart accessory**: lists your bonded Bluetooth devices, reads the standard Battery Service
   (0x180F / 0x2A19) over GATT, and caches the result for 10 minutes. It needs the
   `BLUETOOTH_CONNECT` permission; accessories that do not expose that service show

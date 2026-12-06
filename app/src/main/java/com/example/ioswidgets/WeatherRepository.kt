@@ -187,34 +187,52 @@ object WeatherRepository {
         }
     }
 
-    suspend fun geocode(query: String): Place? = withContext(Dispatchers.IO) {
-        if (query.isBlank()) return@withContext null
-        val encoded = URLEncoder.encode(query, "UTF-8")
-        val url = URL(
-            "https://geocoding-api.open-meteo.com/v1/search" +
-                "?name=$encoded&count=1&language=en&format=json",
-        )
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 3_000
-            readTimeout = 3_000
+    suspend fun geocode(query: String): Place? {
+        WeatherCities.search(query).firstOrNull()?.let { city ->
+            return Place("${city.name}, ${city.country}", city.latitude, city.longitude)
         }
-        try {
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val result = JSONObject(body).optJSONArray("results")?.optJSONObject(0)
-                ?: return@withContext null
-            val name = result.getString("name")
-            val country = result.optString("country").takeIf { it.isNotBlank() }
-            Place(
-                name = listOfNotNull(name, country).joinToString(", "),
-                latitude = result.getDouble("latitude"),
-                longitude = result.getDouble("longitude"),
-            )
-        } catch (_: Exception) {
-            null
-        } finally {
-            connection.disconnect()
-        }
+        return geocodeAll(query, "ar").firstOrNull()
+            ?: geocodeAll(query, "en").firstOrNull()
     }
+
+    suspend fun geocodeAll(query: String, language: String = "en"): List<Place> =
+        withContext(Dispatchers.IO) {
+            if (query.isBlank()) return@withContext emptyList()
+            val encoded = URLEncoder.encode(query, "UTF-8")
+            val url = URL(
+                "https://geocoding-api.open-meteo.com/v1/search" +
+                    "?name=$encoded&count=5&language=$language&format=json",
+            )
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 4_000
+                readTimeout = 4_000
+            }
+            try {
+                val body = connection.inputStream.bufferedReader().use { it.readText() }
+                val results = JSONObject(body).optJSONArray("results") ?: return@withContext emptyList()
+                buildList {
+                    for (index in 0 until results.length()) {
+                        val result = results.optJSONObject(index) ?: continue
+                        val name = result.optString("name").takeIf { it.isNotBlank() } ?: continue
+                        val country = result.optString("country").takeIf { it.isNotBlank() }
+                        val latitude = result.optDouble("latitude", Double.NaN)
+                        val longitude = result.optDouble("longitude", Double.NaN)
+                        if (latitude.isNaN() || longitude.isNaN()) continue
+                        add(
+                            Place(
+                                name = listOfNotNull(name, country).joinToString(", "),
+                                latitude = latitude,
+                                longitude = longitude,
+                            ),
+                        )
+                    }
+                }
+            } catch (_: Exception) {
+                emptyList()
+            } finally {
+                connection.disconnect()
+            }
+        }
 
     private fun fetch(latitude: Double, longitude: Double, city: String): Fetched {
         val url = URL(

@@ -10,7 +10,44 @@ import android.content.Context
 
 enum class CustomItem { CLOCK, DATE, BATTERY, WEATHER }
 
-enum class CustomTheme { SYSTEM, LIGHT, DARK }
+enum class CustomTheme { SYSTEM, LIGHT, DARK, GLASS, GRADIENT }
+
+enum class CustomTemplate { DAILY, FOCUS, WEATHER, FULL, NIGHT, MINIMAL }
+
+object CustomTemplates {
+    fun config(template: CustomTemplate): CustomWidgetConfig = when (template) {
+        CustomTemplate.DAILY -> CustomWidgetConfig(
+            setOf(CustomItem.CLOCK, CustomItem.DATE),
+            CustomTheme.SYSTEM,
+            "red",
+        )
+        CustomTemplate.FOCUS -> CustomWidgetConfig(
+            setOf(CustomItem.CLOCK, CustomItem.BATTERY),
+            CustomTheme.GLASS,
+            "blue",
+        )
+        CustomTemplate.WEATHER -> CustomWidgetConfig(
+            setOf(CustomItem.CLOCK, CustomItem.WEATHER),
+            CustomTheme.GRADIENT,
+            "blue",
+        )
+        CustomTemplate.FULL -> CustomWidgetConfig(
+            setOf(CustomItem.CLOCK, CustomItem.DATE, CustomItem.BATTERY, CustomItem.WEATHER),
+            CustomTheme.GLASS,
+            "red",
+        )
+        CustomTemplate.NIGHT -> CustomWidgetConfig(
+            setOf(CustomItem.CLOCK, CustomItem.DATE),
+            CustomTheme.DARK,
+            "purple",
+        )
+        CustomTemplate.MINIMAL -> CustomWidgetConfig(
+            setOf(CustomItem.CLOCK),
+            CustomTheme.LIGHT,
+            "red",
+        )
+    }
+}
 
 data class CustomWidgetConfig(
     val items: Set<CustomItem> = setOf(CustomItem.CLOCK, CustomItem.DATE),
@@ -71,6 +108,8 @@ object CustomWidgetDescription {
     private val dateWords = listOf("تاريخ", "تقويم", "date", "calendar", "calendrier")
     private val batteryWords = listOf("بطارية", "طاقة", "battery", "batterie", "power")
     private val weatherWords = listOf("طقس", "جو", "حرارة", "weather", "météo", "meteo", "temp")
+    private val glassWords = listOf("زجاج", "زجاجي", "glass", "verre", "transparent")
+    private val gradientWords = listOf("تدرج", "متدرج", "gradient", "dégradé", "degrade")
     private val darkWords = listOf("داكن", "ليل", "أسود", "dark", "sombre", "noir")
     private val lightWords = listOf("فاتح", "نهار", "أبيض", "light", "clair", "blanc")
 
@@ -86,6 +125,8 @@ object CustomWidgetDescription {
             items += CustomItem.DATE
         }
         val theme = when {
+            glassWords.any { lower.contains(it) } -> CustomTheme.GLASS
+            gradientWords.any { lower.contains(it) } -> CustomTheme.GRADIENT
             darkWords.any { lower.contains(it) } -> CustomTheme.DARK
             lightWords.any { lower.contains(it) } -> CustomTheme.LIGHT
             else -> CustomTheme.SYSTEM

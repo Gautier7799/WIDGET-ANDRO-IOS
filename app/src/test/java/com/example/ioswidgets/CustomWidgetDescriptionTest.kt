@@ -46,6 +46,34 @@ class CustomWidgetDescriptionTest {
     }
 
     @Test
+    fun englishGlassTheme() {
+        val config = CustomWidgetDescription.parse("glass clock")
+        assertEquals(CustomTheme.GLASS, config.theme)
+    }
+
+    @Test
+    fun arabicGradientTheme() {
+        val config = CustomWidgetDescription.parse("ساعة متدرج")
+        assertEquals(CustomTheme.GRADIENT, config.theme)
+    }
+
+    @Test
+    fun fullTemplateHasAllItems() {
+        val config = CustomTemplates.config(CustomTemplate.FULL)
+        assertEquals(
+            setOf(CustomItem.CLOCK, CustomItem.DATE, CustomItem.BATTERY, CustomItem.WEATHER),
+            config.items,
+        )
+        assertEquals(CustomTheme.GLASS, config.theme)
+    }
+
+    @Test
+    fun focusTemplateIsClockAndBattery() {
+        val config = CustomTemplates.config(CustomTemplate.FOCUS)
+        assertEquals(setOf(CustomItem.CLOCK, CustomItem.BATTERY), config.items)
+    }
+
+    @Test
     fun accentOnlyUsesDefaultItems() {
         val config = CustomWidgetDescription.parse("أخضر")
         assertEquals(setOf(CustomItem.CLOCK, CustomItem.DATE), config.items)

@@ -118,4 +118,18 @@
     <string name="accessory_error_service">The device does not expose the standard Battery Service.</string>
     <string name="accessory_error_timeout">The device did not answer in time.</string>
     <string name="accessory_error_read">The battery value could not be read.</string>
+
+    <string name="app_city_online_search">Search online</string>
+    <string name="app_city_online_empty">No results. Try another spelling.</string>
+    <string name="app_location_searching">Getting location…</string>
+
+    <string name="custom_templates">Templates</string>
+    <string name="custom_template_daily">Daily</string>
+    <string name="custom_template_focus">Focus</string>
+    <string name="custom_template_weather">Weather</string>
+    <string name="custom_template_full">Full</string>
+    <string name="custom_template_night">Night</string>
+    <string name="custom_template_minimal">Minimal</string>
+    <string name="custom_theme_glass">Glass</string>
+    <string name="custom_theme_gradient">Gradient</string>
 </resources>

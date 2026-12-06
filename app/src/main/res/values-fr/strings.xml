@@ -118,4 +118,18 @@
     <string name="accessory_error_service">L’appareil n’expose pas le service de batterie standard.</string>
     <string name="accessory_error_timeout">L’appareil n’a pas répondu à temps.</string>
     <string name="accessory_error_read">La valeur de batterie n’a pas pu être lue.</string>
+
+    <string name="app_city_online_search">Rechercher en ligne</string>
+    <string name="app_city_online_empty">Aucun résultat. Essayez une autre orthographe.</string>
+    <string name="app_location_searching">Localisation…</string>
+
+    <string name="custom_templates">Modèles</string>
+    <string name="custom_template_daily">Quotidien</string>
+    <string name="custom_template_focus">Focus</string>
+    <string name="custom_template_weather">Météo</string>
+    <string name="custom_template_full">Complet</string>
+    <string name="custom_template_night">Nuit</string>
+    <string name="custom_template_minimal">Minimal</string>
+    <string name="custom_theme_glass">Verre</string>
+    <string name="custom_theme_gradient">Dégradé</string>
 </resources>

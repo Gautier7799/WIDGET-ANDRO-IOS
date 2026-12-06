@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -121,6 +122,13 @@ private fun ConfigScreen(
     val secondary = if (darkTheme) ConfigGrayDark else ConfigGray
     val accentColor = Color(CustomAccent.color(accent, darkTheme))
 
+    fun applyTemplate(template: CustomTemplate) {
+        val config = CustomTemplates.config(template)
+        items = config.items
+        theme = config.theme
+        accent = config.accent
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -156,6 +164,23 @@ private fun ConfigScreen(
             items = parsed.items
             theme = parsed.theme
             accent = parsed.accent
+        }
+
+        Text(
+            text = stringResource(R.string.custom_templates),
+            color = primary,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TemplateChip(CustomTemplate.DAILY) { applyTemplate(it) }
+            TemplateChip(CustomTemplate.FOCUS) { applyTemplate(it) }
+            TemplateChip(CustomTemplate.WEATHER) { applyTemplate(it) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TemplateChip(CustomTemplate.FULL) { applyTemplate(it) }
+            TemplateChip(CustomTemplate.NIGHT) { applyTemplate(it) }
+            TemplateChip(CustomTemplate.MINIMAL) { applyTemplate(it) }
         }
 
         Text(
@@ -209,6 +234,16 @@ private fun ConfigScreen(
                 theme == CustomTheme.DARK,
             ) { theme = CustomTheme.DARK }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ItemChip(
+                stringResource(R.string.custom_theme_glass),
+                theme == CustomTheme.GLASS,
+            ) { theme = CustomTheme.GLASS }
+            ItemChip(
+                stringResource(R.string.custom_theme_gradient),
+                theme == CustomTheme.GRADIENT,
+            ) { theme = CustomTheme.GRADIENT }
+        }
 
         Text(
             text = stringResource(R.string.custom_accent),
@@ -245,6 +280,20 @@ private fun ConfigScreen(
     }
 }
 
+@Composable
+private fun TemplateChip(template: CustomTemplate, onClick: (CustomTemplate) -> Unit) {
+    ItemChip(stringResource(templateLabel(template)), selected = false) { onClick(template) }
+}
+
+private fun templateLabel(template: CustomTemplate): Int = when (template) {
+    CustomTemplate.DAILY -> R.string.custom_template_daily
+    CustomTemplate.FOCUS -> R.string.custom_template_focus
+    CustomTemplate.WEATHER -> R.string.custom_template_weather
+    CustomTemplate.FULL -> R.string.custom_template_full
+    CustomTemplate.NIGHT -> R.string.custom_template_night
+    CustomTemplate.MINIMAL -> R.string.custom_template_minimal
+}
+
 private fun toggle(items: Set<CustomItem>, item: CustomItem): Set<CustomItem> =
     if (item in items) items - item else items + item
 
@@ -267,6 +316,7 @@ private fun CustomPreview(
         CustomTheme.SYSTEM -> darkTheme
         CustomTheme.LIGHT -> false
         CustomTheme.DARK -> true
+        CustomTheme.GLASS, CustomTheme.GRADIENT -> darkTheme
     }
     val card = if (dark) ConfigCardDark else ConfigCard
     val primary = if (dark) Color.White else Color.Black
@@ -276,11 +326,28 @@ private fun CustomPreview(
     val time = ClockText.time(LocalTime.now(), DateFormat.is24HourFormat(context), locale)
     val date = ClockText.date(LocalDate.now(), locale)
 
+    val shape = RoundedCornerShape(22.dp)
+    val backgroundModifier = when (theme) {
+        CustomTheme.GLASS -> Modifier
+            .background(card.copy(alpha = 0.55f), shape)
+            .border(1.dp, primary.copy(alpha = 0.15f), shape)
+        CustomTheme.GRADIENT -> Modifier.background(
+            Brush.linearGradient(
+                if (dark) {
+                    listOf(Color(0xFF2C2C2E), Color(0xFF000000))
+                } else {
+                    listOf(Color.White, Color(0xFFF2F2F7))
+                },
+            ),
+            shape,
+        )
+        else -> Modifier.background(card, shape)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(130.dp)
-            .background(card, RoundedCornerShape(22.dp))
+            .then(backgroundModifier)
             .padding(16.dp),
         verticalArrangement = Arrangement.Center,
     ) {
