@@ -8,11 +8,14 @@ package com.example.ioswidgets
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.PreviewSizeMode
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -33,6 +36,13 @@ class CalendarWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent { Content() }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent { Content() }
+    }
+
+    override val previewSizeMode: PreviewSizeMode =
+        SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
 
     @Composable
     private fun Content() {

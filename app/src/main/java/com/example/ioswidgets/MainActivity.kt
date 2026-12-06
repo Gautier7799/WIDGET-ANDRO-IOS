@@ -17,6 +17,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,8 +28,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -47,6 +48,11 @@ import java.util.Locale
 private val IosRed = Color(0xFFFF3B30)
 private val IosRedDark = Color(0xFFFF453A)
 private val IosGray = Color(0xFF8E8E93)
+private val IosGrayDark = Color(0xFF98989F)
+private val IosBackground = Color(0xFFF2F2F7)
+private val IosBackgroundDark = Color(0xFF000000)
+private val IosCard = Color(0xFFFFFFFF)
+private val IosCardDark = Color(0xFF1C1C1E)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,14 +62,15 @@ class MainActivity : ComponentActivity() {
         val canPinWidget =
             getSystemService(AppWidgetManager::class.java)?.isRequestPinAppWidgetSupported == true
         setContent {
+            val darkTheme = isSystemInDarkTheme()
             MaterialTheme(
-                colorScheme = if (isSystemInDarkTheme()) {
+                colorScheme = if (darkTheme) {
                     darkColorScheme(primary = IosRedDark)
                 } else {
                     lightColorScheme(primary = IosRed)
                 },
             ) {
-                MainScreen(canPinWidget = canPinWidget, onPinWidget = ::requestPinWidget)
+                MainScreen(darkTheme = darkTheme, canPinWidget = canPinWidget, onPinWidget = ::requestPinWidget)
             }
         }
     }
@@ -77,75 +84,106 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun MainScreen(canPinWidget: Boolean, onPinWidget: () -> Unit) {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+private fun MainScreen(darkTheme: Boolean, canPinWidget: Boolean, onPinWidget: () -> Unit) {
+    val background = if (darkTheme) IosBackgroundDark else IosBackground
+    val cardColor = if (darkTheme) IosCardDark else IosCard
+    val primaryText = if (darkTheme) Color.White else Color.Black
+    val secondaryText = if (darkTheme) IosGrayDark else IosGray
+    val accent = if (darkTheme) IosRedDark else IosRed
+
+    Box(modifier = Modifier.fillMaxSize().background(background)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.app_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-
-            CalendarCardPreview()
-
-            if (canPinWidget) {
-                Button(onClick = onPinWidget, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.app_add_widget))
-                }
-            } else {
-                Text(
-                    text = stringResource(R.string.app_pin_unsupported),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
+                    text = stringResource(R.string.app_name),
+                    color = primaryText,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.app_subtitle),
+                    color = secondaryText,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                )
+            }
+
+            CalendarCardPreview(darkTheme = darkTheme)
+
+            if (canPinWidget) {
+                Button(
+                    onClick = onPinWidget,
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = accent,
+                        contentColor = Color.White,
+                    ),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_add_widget),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.app_pin_unsupported),
+                    color = secondaryText,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(cardColor, RoundedCornerShape(12.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
                     text = stringResource(R.string.app_how_to),
-                    style = MaterialTheme.typography.titleMedium,
+                    color = primaryText,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     text = stringResource(R.string.app_steps),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = secondaryText,
+                    fontSize = 15.sp,
+                    lineHeight = 21.sp,
                 )
             }
 
             Text(
                 text = stringResource(R.string.app_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = secondaryText,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
             )
         }
     }
 }
 
 @Composable
-private fun CalendarCardPreview() {
+private fun CalendarCardPreview(darkTheme: Boolean) {
     val today = LocalDate.now()
     val locale = Locale.getDefault()
-    val darkTheme = isSystemInDarkTheme()
-    val cardColor = if (darkTheme) Color(0xFF1C1C1E) else Color.White
+    val cardColor = if (darkTheme) IosCardDark else IosCard
     val dayColor = if (darkTheme) Color.White else Color.Black
     val accent = if (darkTheme) IosRedDark else IosRed
 
