@@ -45,6 +45,7 @@
     <string name="app_city_hint">المدينة</string>
     <string name="app_city_search">بحث</string>
     <string name="app_city_saved">تم حفظ المدينة</string>
+    <string name="app_location_unavailable">الموقع غير متاح. ابحث عن مدينة بدلاً من ذلك.</string>
     <string name="app_city_not_found">المدينة غير موجودة</string>
     <string name="app_use_location">استخدم موقعي</string>
     <string name="app_location_denied">تم رفض إذن الموقع</string>

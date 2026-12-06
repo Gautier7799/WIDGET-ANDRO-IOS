@@ -57,7 +57,7 @@ internal fun WeatherSettings(darkTheme: Boolean, onSaved: () -> Unit) {
             null
         }
         if (location == null) {
-            status = context.getString(R.string.app_location_denied)
+            status = context.getString(R.string.app_location_unavailable)
             return
         }
         WeatherRepository.savePlace(

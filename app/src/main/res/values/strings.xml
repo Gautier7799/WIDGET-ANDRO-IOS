@@ -45,6 +45,7 @@
     <string name="app_city_hint">City</string>
     <string name="app_city_search">Search</string>
     <string name="app_city_saved">City saved</string>
+    <string name="app_location_unavailable">Location unavailable. Search for a city instead.</string>
     <string name="app_city_not_found">City not found</string>
     <string name="app_use_location">Use my location</string>
     <string name="app_location_denied">Location permission denied</string>

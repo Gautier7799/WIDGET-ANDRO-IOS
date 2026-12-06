@@ -45,6 +45,7 @@
     <string name="app_city_hint">Ville</string>
     <string name="app_city_search">Rechercher</string>
     <string name="app_city_saved">Ville enregistrée</string>
+    <string name="app_location_unavailable">Position indisponible. Recherchez une ville.</string>
     <string name="app_city_not_found">Ville introuvable</string>
     <string name="app_use_location">Utiliser ma position</string>
     <string name="app_location_denied">Autorisation de localisation refusée</string>
