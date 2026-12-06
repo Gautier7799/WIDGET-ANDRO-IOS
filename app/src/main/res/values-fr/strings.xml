@@ -84,4 +84,5 @@
     <string name="app_create_widget_title">Créez votre widget</string>
     <string name="app_create_widget_button">Créer mon widget</string>
     <string name="app_refresh_widgets">Actualiser les widgets</string>
+    <string name="app_preview_note">L’aperçu dans le sélecteur est statique. Une fois placé, le widget lit les données réelles du système.</string>
 </resources>

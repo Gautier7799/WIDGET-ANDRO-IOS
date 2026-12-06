@@ -174,6 +174,12 @@ private fun MainScreen(
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                 )
+                Text(
+                    text = stringResource(R.string.app_preview_note),
+                    color = secondaryText,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                )
             }
 
             DateCardPreview(darkTheme = darkTheme)

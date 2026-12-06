@@ -84,4 +84,5 @@
     <string name="app_create_widget_title">Create your own widget</string>
     <string name="app_create_widget_button">Create my widget</string>
     <string name="app_refresh_widgets">Refresh all widgets</string>
+    <string name="app_preview_note">The widget picker shows a static preview. Once placed, every widget reads live system data.</string>
 </resources>
