@@ -107,4 +107,15 @@
 
     <string name="accessory_choose_image">Choisir l’image du widget</string>
     <string name="accessory_remove_image">Supprimer l’image</string>
+
+    <string name="accessory_scan">Rechercher des appareils proches</string>
+    <string name="accessory_scanning">Recherche…</string>
+    <string name="accessory_allow_scan">Autoriser la recherche d’appareils</string>
+    <string name="accessory_open_settings">Ouvrir les réglages Bluetooth</string>
+    <string name="accessory_error_permission">L’autorisation Bluetooth est absente.</string>
+    <string name="accessory_error_bluetooth_off">Le Bluetooth est désactivé.</string>
+    <string name="accessory_error_connect">Connexion à l’appareil impossible.</string>
+    <string name="accessory_error_service">L’appareil n’expose pas le service de batterie standard.</string>
+    <string name="accessory_error_timeout">L’appareil n’a pas répondu à temps.</string>
+    <string name="accessory_error_read">La valeur de batterie n’a pas pu être lue.</string>
 </resources>

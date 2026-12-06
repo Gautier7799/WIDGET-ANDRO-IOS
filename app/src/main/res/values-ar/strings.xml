@@ -107,4 +107,15 @@
 
     <string name="accessory_choose_image">اختر صورة الويدجت</string>
     <string name="accessory_remove_image">إزالة الصورة</string>
+
+    <string name="accessory_scan">ابحث عن أجهزة قريبة</string>
+    <string name="accessory_scanning">جارٍ البحث…</string>
+    <string name="accessory_allow_scan">السماح بالبحث عن الأجهزة القريبة</string>
+    <string name="accessory_open_settings">افتح إعدادات البلوتوث</string>
+    <string name="accessory_error_permission">إذن البلوتوث غير ممنوح.</string>
+    <string name="accessory_error_bluetooth_off">البلوتوث مغلق.</string>
+    <string name="accessory_error_connect">تعذّر الاتصال بالجهاز.</string>
+    <string name="accessory_error_service">الجهاز لا يعرض خدمة البطارية القياسية.</string>
+    <string name="accessory_error_timeout">الجهاز لم يستجب في الوقت المحدد.</string>
+    <string name="accessory_error_read">تعذّرت قراءة قيمة البطارية.</string>
 </resources>

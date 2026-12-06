@@ -7,6 +7,9 @@
 package com.example.ioswidgets
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -49,6 +52,7 @@ internal fun AccessorySettingsCard(
     val context = LocalContext.current
     val card = if (isSystemInDarkTheme()) Color(0xFF1C1C1E) else Color.White
     var granted by remember { mutableStateOf(AccessoryBatteryReader.hasPermission(context)) }
+    var canScan by remember { mutableStateOf(AccessoryBatteryReader.hasScanPermission(context)) }
     var devices by remember {
         mutableStateOf(
             if (granted) AccessoryBatteryReader.bondedDevices(context) else emptyList(),
@@ -57,14 +61,17 @@ internal fun AccessorySettingsCard(
     var selected by remember { mutableStateOf(AccessoryStore.loadDefault(context)) }
     var result by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
+    var scanning by remember { mutableStateOf(false) }
     var imageVersion by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val customImage = remember(imageVersion) { AccessoryStore.loadImage(context) }
+
     val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { allowed ->
-        granted = allowed
-        devices = if (allowed) AccessoryBatteryReader.bondedDevices(context) else emptyList()
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { permissions ->
+        granted = permissions[Manifest.permission.BLUETOOTH_CONNECT] == true
+        canScan = permissions[Manifest.permission.BLUETOOTH_SCAN] == true
+        devices = if (granted) AccessoryBatteryReader.bondedDevices(context) else emptyList()
     }
     val imageLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent(),
@@ -86,96 +93,154 @@ internal fun AccessorySettingsCard(
                 fontSize = 13.sp,
             )
             IosButton(stringResource(R.string.accessory_permission), accent) {
-                launcher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                launcher.launch(
+                    arrayOf(
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                        Manifest.permission.BLUETOOTH_SCAN,
+                    ),
+                )
             }
-        } else if (devices.isEmpty()) {
-            Text(
-                text = stringResource(R.string.accessory_no_devices),
-                color = secondaryText,
-                fontSize = 13.sp,
-            )
         } else {
-            Text(
-                text = stringResource(R.string.accessory_choose_hint),
-                color = secondaryText,
-                fontSize = 12.sp,
-            )
-            devices.forEach { device ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            selected = device
-                            AccessoryStore.saveDefault(context, device)
-                            result = null
+            if (!canScan) {
+                IosButton(stringResource(R.string.accessory_allow_scan), accent) {
+                    launcher.launch(arrayOf(Manifest.permission.BLUETOOTH_SCAN))
+                }
+            }
+            if (devices.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.accessory_no_devices),
+                    color = secondaryText,
+                    fontSize = 13.sp,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.accessory_choose_hint),
+                    color = secondaryText,
+                    fontSize = 12.sp,
+                )
+                devices.forEach { device ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                selected = device
+                                AccessoryStore.saveDefault(context, device)
+                                result = null
+                            }
+                            .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = selected?.address == device.address,
+                            onClick = {
+                                selected = device
+                                AccessoryStore.saveDefault(context, device)
+                                result = null
+                            },
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = device.name, color = primaryText, fontSize = 14.sp)
+                            Text(text = device.address, color = secondaryText, fontSize = 10.sp)
                         }
-                        .padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(
-                        selected = selected?.address == device.address,
-                        onClick = {
-                            selected = device
-                            AccessoryStore.saveDefault(context, device)
-                            result = null
-                        },
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = device.name, color = primaryText, fontSize = 14.sp)
-                        Text(text = device.address, color = secondaryText, fontSize = 10.sp)
                     }
                 }
             }
-            if (customImage != null) {
-                Image(
-                    bitmap = customImage.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.size(56.dp),
-                )
-            }
-            IosButton(stringResource(R.string.accessory_choose_image), accent) {
-                imageLauncher.launch("image/*")
-            }
-            if (customImage != null) {
-                TextButton(
-                    onClick = {
-                        AccessoryStore.clearImage(context)
-                        imageVersion++
-                    },
+            if (canScan) {
+                IosButton(
+                    stringResource(
+                        if (scanning) R.string.accessory_scanning else R.string.accessory_scan,
+                    ),
+                    accent,
                 ) {
+                    if (!scanning) {
+                        scanning = true
+                        scope.launch {
+                            val found = AccessoryScanner.scan(context)
+                            devices = (devices + found).distinctBy { it.address }
+                            scanning = false
+                        }
+                    }
+                }
+            }
+            if (devices.isEmpty()) {
+                TextButton(onClick = { openBluetoothSettings(context) }) {
                     Text(
-                        text = stringResource(R.string.accessory_remove_image),
+                        text = stringResource(R.string.accessory_open_settings),
                         color = secondaryText,
                     )
                 }
             }
-            IosButton(stringResource(R.string.accessory_test), accent) {
-                val device = selected
-                if (device != null) {
-                    testing = true
-                    result = null
-                    scope.launch {
-                        val level = AccessoryBatteryReader.read(context, device.address)
-                        testing = false
-                        result = level?.let { "$it%" }
-                            ?: context.getString(R.string.accessory_unknown)
+            if (devices.isNotEmpty()) {
+                if (customImage != null) {
+                    Image(
+                        bitmap = customImage.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.size(56.dp),
+                    )
+                }
+                IosButton(stringResource(R.string.accessory_choose_image), accent) {
+                    imageLauncher.launch("image/*")
+                }
+                if (customImage != null) {
+                    TextButton(
+                        onClick = {
+                            AccessoryStore.clearImage(context)
+                            imageVersion++
+                        },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.accessory_remove_image),
+                            color = secondaryText,
+                        )
                     }
                 }
-            }
-            if (testing) {
-                Text(
-                    text = stringResource(R.string.accessory_testing),
-                    color = secondaryText,
-                    fontSize = 12.sp,
-                )
-            }
-            result?.let {
-                Text(
-                    text = stringResource(R.string.accessory_test_result, it),
-                    color = primaryText,
-                    fontSize = 13.sp,
-                )
+                IosButton(stringResource(R.string.accessory_test), accent) {
+                    val device = selected
+                    if (device != null) {
+                        testing = true
+                        result = null
+                        scope.launch {
+                            val level = AccessoryBatteryReader.read(context, device.address)
+                            testing = false
+                            result = level?.let { "$it%" }
+                                ?: errorText(context, AccessoryBatteryReader.lastError)
+                        }
+                    }
+                }
+                if (testing) {
+                    Text(
+                        text = stringResource(R.string.accessory_testing),
+                        color = secondaryText,
+                        fontSize = 12.sp,
+                    )
+                }
+                result?.let {
+                    Text(
+                        text = stringResource(R.string.accessory_test_result, it),
+                        color = primaryText,
+                        fontSize = 13.sp,
+                    )
+                }
             }
         }
+    }
+}
+
+private fun errorText(context: Context, error: String?): String = when (error) {
+    "permission" -> context.getString(R.string.accessory_error_permission)
+    "bluetooth_off" -> context.getString(R.string.accessory_error_bluetooth_off)
+    "connect" -> context.getString(R.string.accessory_error_connect)
+    "service" -> context.getString(R.string.accessory_error_service)
+    "timeout" -> context.getString(R.string.accessory_error_timeout)
+    "read" -> context.getString(R.string.accessory_error_read)
+    else -> context.getString(R.string.accessory_unknown)
+}
+
+private fun openBluetoothSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 }

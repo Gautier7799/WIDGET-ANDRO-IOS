@@ -107,4 +107,15 @@
 
     <string name="accessory_choose_image">Choose widget image</string>
     <string name="accessory_remove_image">Remove image</string>
+
+    <string name="accessory_scan">Scan for nearby devices</string>
+    <string name="accessory_scanning">Scanning…</string>
+    <string name="accessory_allow_scan">Allow nearby-device scan</string>
+    <string name="accessory_open_settings">Open Bluetooth settings</string>
+    <string name="accessory_error_permission">Bluetooth permission is missing.</string>
+    <string name="accessory_error_bluetooth_off">Bluetooth is off.</string>
+    <string name="accessory_error_connect">Could not connect to the device.</string>
+    <string name="accessory_error_service">The device does not expose the standard Battery Service.</string>
+    <string name="accessory_error_timeout">The device did not answer in time.</string>
+    <string name="accessory_error_read">The battery value could not be read.</string>
 </resources>
