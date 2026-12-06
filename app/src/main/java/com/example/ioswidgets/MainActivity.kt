@@ -271,8 +271,8 @@ private fun MonthCardPreview(darkTheme: Boolean) {
             .height(230.dp)
             .background(cardColor, RoundedCornerShape(22.dp))
             .padding(12.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.Start,
     ) {
         Text(
             text = month,
@@ -293,38 +293,43 @@ private fun MonthCardPreview(darkTheme: Boolean) {
                 )
             }
         }
-        weeks.forEach { week ->
-            Row(modifier = Modifier.fillMaxWidth()) {
-                week.forEach { day ->
-                    Box(
-                        modifier = Modifier.weight(1f).height(22.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
+        Column(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            weeks.forEach { week ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    week.forEach { day ->
                         Box(
-                            modifier = Modifier
-                                .size(19.dp)
-                                .then(
-                                    if (day.isToday) {
-                                        Modifier.background(accent, CircleShape)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
+                            modifier = Modifier.weight(1f),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                text = day.dayOfMonth.toString(),
-                                color = when {
-                                    day.isToday -> Color.White
-                                    day.isCurrentMonth -> primaryText
-                                    else -> secondaryText
-                                },
-                                fontSize = 9.sp,
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(19.dp)
+                                    .then(
+                                        if (day.isToday) {
+                                            Modifier.background(accent, CircleShape)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = day.dayOfMonth.toString(),
+                                    color = when {
+                                        day.isToday -> Color.White
+                                        day.isCurrentMonth -> primaryText
+                                        else -> secondaryText
+                                    },
+                                    fontSize = 9.sp,
+                                )
+                            }
                         }
                     }
+                    repeat(7 - week.size) { Spacer(modifier = Modifier.weight(1f)) }
                 }
-                repeat(7 - week.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
     }

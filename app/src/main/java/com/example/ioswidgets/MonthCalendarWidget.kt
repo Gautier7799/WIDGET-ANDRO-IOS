@@ -65,14 +65,14 @@ class MonthCalendarWidget : GlanceAppWidget() {
                 .background(ColorProvider(R.color.calendar_card_background))
                 .cornerRadius(22.dp)
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalAlignment = Alignment.Top,
+            horizontalAlignment = Alignment.Start,
         ) {
             Text(
                 text = month,
                 style = TextStyle(
                     color = ColorProvider(R.color.calendar_accent),
-                    fontSize = 14.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -87,7 +87,7 @@ class MonthCalendarWidget : GlanceAppWidget() {
                             text = label,
                             style = TextStyle(
                                 color = ColorProvider(R.color.calendar_day),
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                             ),
                         )
@@ -95,11 +95,16 @@ class MonthCalendarWidget : GlanceAppWidget() {
                 }
             }
             Spacer(modifier = GlanceModifier.height(2.dp))
-            weeks.forEach { week ->
-                Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    week.forEach { day -> DayCell(day, GlanceModifier.defaultWeight()) }
-                    repeat(7 - week.size) {
-                        Box(modifier = GlanceModifier.defaultWeight()) {}
+            Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                weeks.forEach { week ->
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        week.forEach { day -> DayCell(day, GlanceModifier.defaultWeight()) }
+                        repeat(7 - week.size) {
+                            Box(modifier = GlanceModifier.defaultWeight()) {}
+                        }
                     }
                 }
             }
@@ -130,7 +135,7 @@ class MonthCalendarWidget : GlanceAppWidget() {
                 }
                 Text(
                     text = day.dayOfMonth.toString(),
-                    style = TextStyle(color = color, fontSize = 12.sp),
+                    style = TextStyle(color = color, fontSize = 13.sp),
                 )
             }
         }
