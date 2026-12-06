@@ -24,13 +24,16 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
   plus on power-connected and battery-low broadcasts.
 - **Weather**: fetches current conditions from [Open-Meteo](https://open-meteo.com/) (no API key)
   for a city saved in the app, the device's last known location, or an approximate IP-based
-  location when nothing is configured. It caches the result for 30 minutes and refreshes every
+  location when nothing is configured. The IP lookup tries ipapi.co, ipinfo.io and ipwho.is, then
+  falls back to the device time zone's city. It caches the result for 30 minutes and refreshes every
   30 minutes.
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).
 - All widgets follow the system light/dark theme and are declared for both the home screen and the
   lock screen (`home_screen|keyguard`), so Android 17 can show them on the lock screen page.
+- Tap any widget to open the app. The app's **Refresh all widgets** button forces an immediate update
+  of every widget, which is handy after installing a new build.
 
 The app opens an iOS-style screen with live previews of every widget, one-tap **Add** buttons
 (`requestPinAppWidget`), and a weather location card where you can search for a city or use the

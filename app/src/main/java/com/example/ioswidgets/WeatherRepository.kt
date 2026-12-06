@@ -85,7 +85,7 @@ object WeatherRepository {
     }
 
     /** Uses the city saved in the app, otherwise an approximate IP-based location. */
-    private fun resolvePlace(context: Context): Place? {
+    private suspend fun resolvePlace(context: Context): Place? {
         val prefs = prefs(context)
         val latitude = prefs.getFloat(KEY_LAT, Float.NaN)
         val longitude = prefs.getFloat(KEY_LON, Float.NaN)
@@ -96,7 +96,7 @@ object WeatherRepository {
         return approximatePlace(context)
     }
 
-    private fun approximatePlace(context: Context): Place? {
+    private suspend fun approximatePlace(context: Context): Place? {
         val prefs = prefs(context)
         val now = System.currentTimeMillis()
         val savedAt = prefs.getLong(KEY_IP_TIME, 0L)
@@ -108,7 +108,9 @@ object WeatherRepository {
         ) {
             return Place(city, latitude.toDouble(), longitude.toDouble())
         }
-        val place = runCatching { lookupByIp() }.getOrNull() ?: return null
+        val place = runCatching { lookupByIp() }.getOrNull()
+            ?: timezonePlace()
+            ?: return null
         prefs.edit()
             .putString(KEY_IP_CITY, place.name)
             .putFloat(KEY_IP_LAT, place.latitude.toFloat())
@@ -121,6 +123,7 @@ object WeatherRepository {
     private fun lookupByIp(): Place? =
         runCatching { lookupIpApi() }.getOrNull()
             ?: runCatching { lookupIpInfo() }.getOrNull()
+            ?: runCatching { lookupIpWho() }.getOrNull()
 
     private fun lookupIpApi(): Place? {
         val connection = (URL("https://ipapi.co/json/").openConnection() as HttpURLConnection).apply {
@@ -152,6 +155,30 @@ object WeatherRepository {
             if (parts.size != 2) return null
             val latitude = parts[0].toDoubleOrNull() ?: return null
             val longitude = parts[1].toDoubleOrNull() ?: return null
+            val city = json.optString("city").takeIf { it.isNotBlank() } ?: "—"
+            return Place(city, latitude, longitude)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private suspend fun timezonePlace(): Place? {
+        val city = TimeZone.getDefault().id.substringAfterLast('/').replace('_', ' ')
+        if (city.isBlank()) return null
+        return geocode(city)
+    }
+
+    private fun lookupIpWho(): Place? {
+        val connection = (URL("https://ipwho.is/").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 3_000
+            readTimeout = 3_000
+        }
+        try {
+            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            if (!json.optBoolean("success", false)) return null
+            val latitude = json.optDouble("latitude", Double.NaN)
+            val longitude = json.optDouble("longitude", Double.NaN)
+            if (latitude.isNaN() || longitude.isNaN()) return null
             val city = json.optString("city").takeIf { it.isNotBlank() } ?: "—"
             return Place(city, latitude, longitude)
         } finally {

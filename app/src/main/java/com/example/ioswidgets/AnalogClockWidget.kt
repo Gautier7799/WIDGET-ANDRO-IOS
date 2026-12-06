@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidget
@@ -51,6 +53,7 @@ class AnalogClockWidget : GlanceAppWidget() {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
+                .clickable(actionStartActivity<MainActivity>())
                 .background(ColorProvider(R.color.calendar_card_background))
                 .cornerRadius(22.dp)
                 .padding(12.dp),

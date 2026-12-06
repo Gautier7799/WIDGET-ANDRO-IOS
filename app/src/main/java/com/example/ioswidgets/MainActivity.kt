@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -136,6 +138,7 @@ private fun MainScreen(
     val secondaryText = if (darkTheme) IosGrayDark else IosGray
     val accent = if (darkTheme) IosRedDark else IosRed
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var weatherRefresh by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -226,6 +229,9 @@ private fun MainScreen(
                     accent,
                     onPinCustomWidget,
                 )
+            }
+            IosButton(stringResource(R.string.app_refresh_widgets), accent) {
+                scope.launch { WidgetRefresher.refreshAll(context) }
             }
 
             if (!canPinWidget) {
