@@ -45,7 +45,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
     implementation("androidx.compose.runtime:runtime")
 
     implementation("androidx.glance:glance-appwidget:1.2.0")
