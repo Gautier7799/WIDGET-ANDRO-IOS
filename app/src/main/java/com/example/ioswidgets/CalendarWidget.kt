@@ -46,7 +46,7 @@ class CalendarWidget : GlanceAppWidget() {
                 .fillMaxSize()
                 .background(ColorProvider(R.color.calendar_card_background))
                 .cornerRadius(22.dp)
-                .padding(14.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.Top,
             horizontalAlignment = Alignment.Start,
         ) {

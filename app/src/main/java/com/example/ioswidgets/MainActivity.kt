@@ -154,7 +154,7 @@ private fun CalendarCardPreview() {
             .width(160.dp)
             .height(160.dp)
             .background(cardColor, RoundedCornerShape(22.dp))
-            .padding(14.dp),
+            .padding(16.dp),
         contentAlignment = Alignment.TopStart,
     ) {
         Column {

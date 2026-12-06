@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.util.Locale
 
 class CalendarTextTest {
-    private val date = LocalDate.of(2026, 6, 9) // Monday
+    private val date = LocalDate.of(2026, 6, 8) // Monday
 
     @Test
     fun weekdayIsUppercase() {
