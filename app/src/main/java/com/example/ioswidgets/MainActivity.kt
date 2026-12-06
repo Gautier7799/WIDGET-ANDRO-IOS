@@ -202,7 +202,7 @@ private fun MainScreen(
 }
 
 @Composable
-private fun IosButton(text: String, color: Color, onClick: () -> Unit) {
+internal fun IosButton(text: String, color: Color, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().height(50.dp),
