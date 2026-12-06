@@ -104,6 +104,7 @@ class MainActivity : ComponentActivity() {
                     onPinWeatherWidget = { pinWidget(WeatherWidgetReceiver::class.java) },
                     onPinClockWidget = { pinWidget(ClockWidgetReceiver::class.java) },
                     onPinAnalogClockWidget = { pinWidget(AnalogClockWidgetReceiver::class.java) },
+                    onPinCustomWidget = { pinWidget(CustomWidgetReceiver::class.java) },
                 )
             }
         }
@@ -127,6 +128,7 @@ private fun MainScreen(
     onPinWeatherWidget: () -> Unit,
     onPinClockWidget: () -> Unit,
     onPinAnalogClockWidget: () -> Unit,
+    onPinCustomWidget: () -> Unit,
 ) {
     val background = if (darkTheme) IosBackgroundDark else IosBackground
     val cardColor = if (darkTheme) IosCardDark else IosCard
@@ -208,6 +210,21 @@ private fun MainScreen(
                     stringResource(R.string.app_add_analog_clock_widget),
                     accent,
                     onPinAnalogClockWidget,
+                )
+            }
+
+            SectionTitle(stringResource(R.string.app_create_widget_title), primaryText)
+            Text(
+                text = stringResource(R.string.custom_subtitle),
+                color = secondaryText,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            if (canPinWidget) {
+                IosButton(
+                    stringResource(R.string.app_create_widget_button),
+                    accent,
+                    onPinCustomWidget,
                 )
             }
 

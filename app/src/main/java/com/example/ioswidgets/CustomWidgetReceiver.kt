@@ -1,0 +1,20 @@
+/*
+ * Copyright 2026, GAIDI AMJED
+ *
+ * Licensed under the MIT License. See the LICENSE file for details.
+ */
+
+package com.example.ioswidgets
+
+import android.content.Context
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+
+class CustomWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = CustomWidget()
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        appWidgetIds.forEach { CustomWidgetStore.delete(context, it) }
+    }
+}

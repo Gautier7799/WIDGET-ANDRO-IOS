@@ -59,4 +59,28 @@
     <string name="analog_clock_widget_desc">ويدجت ساعة عقارب بأسلوب iOS</string>
     <string name="app_analog_clock_title">ساعة العقارب</string>
     <string name="app_add_analog_clock_widget">أضف ساعة العقارب</string>
+
+    <string name="custom_widget_label">أنشئ ويدجت</string>
+    <string name="custom_widget_desc">اصنع ويدجت بأسلوب iOS خاص بك</string>
+    <string name="custom_battery_value">%1$d%%</string>
+    <string name="custom_title">أنشئ ويدجت</string>
+    <string name="custom_subtitle">اوصف الويدجت، اختر ما يعرضه والنمط، ثم أضفه إلى شاشتك الرئيسية.</string>
+    <string name="custom_describe">اوصف ويدجتك</string>
+    <string name="custom_describe_hint">ساعة وتاريخ وبطارية وطقس بالوضع الداكن</string>
+    <string name="custom_generate">أنشئ</string>
+    <string name="custom_preview">معاينة</string>
+    <string name="custom_items">اعرض</string>
+    <string name="custom_item_clock">الساعة</string>
+    <string name="custom_item_date">التاريخ</string>
+    <string name="custom_item_battery">البطارية</string>
+    <string name="custom_item_weather">الطقس</string>
+    <string name="custom_theme">النمط</string>
+    <string name="custom_theme_system">تلقائي</string>
+    <string name="custom_theme_light">فاتح</string>
+    <string name="custom_theme_dark">داكن</string>
+    <string name="custom_accent">اللون</string>
+    <string name="custom_add">أضف الويدجت</string>
+    <string name="custom_cancel">إلغاء</string>
+    <string name="app_create_widget_title">أنشئ ويدجتك الخاصة</string>
+    <string name="app_create_widget_button">أنشئ ويدجت</string>
 </resources>

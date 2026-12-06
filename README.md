@@ -1,6 +1,6 @@
 # WIDGET-ANDRO-IOS
 
-An Android app with six iOS-style home-screen widgets:
+An Android app with seven iOS-style widgets, including a Create My Widget builder:
 
 1. **Date card** (2x2): the weekday in iOS red, the day number in a large font, and the month.
 2. **Month calendar** (4x4): the classic iOS month grid with the month name in red, weekday
@@ -9,6 +9,8 @@ An Android app with six iOS-style home-screen widgets:
 4. **Weather** (4x2): the current temperature, condition, city and a colored weather icon.
 5. **Digital clock** (2x2): a digital clock with the localized date.
 6. **Analog clock** (2x2): the classic iOS clock face with hour, minute and red second hands.
+7. **Create My Widget** (4x2): describe a widget or pick clock, date, battery and weather, choose a
+   light/dark style and an accent color, preview it, and add it to the home or lock screen.
 
 All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#30D158` green,
 `#8E8E93` gray, `#FFFFFF` light card and `#1C1C1E` dark card.
@@ -17,8 +19,9 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
 
 - **Date and month**: localized weekday and month names; the week starts on the locale's first day;
   refresh at midnight, on time-zone and language changes, and every 30 minutes.
-- **Battery**: reads `ACTION_BATTERY_CHANGED`, shows charging state, and refreshes live while the
-  app process is alive plus on power-connected and battery-low broadcasts.
+- **Battery**: reads `BatteryManager` directly (with a sticky `ACTION_BATTERY_CHANGED` fallback),
+  shows the real percentage and charging state, and refreshes live while the app process is alive
+  plus on power-connected and battery-low broadcasts.
 - **Weather**: fetches current conditions from [Open-Meteo](https://open-meteo.com/) (no API key)
   for a city saved in the app, the device's last known location, or an approximate IP-based
   location when nothing is configured. It caches the result for 30 minutes and refreshes every
@@ -26,11 +29,20 @@ All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#3
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).
-- All widgets follow the system light/dark theme.
+- All widgets follow the system light/dark theme and are declared for both the home screen and the
+  lock screen (`home_screen|keyguard`), so Android 17 can show them on the lock screen page.
 
 The app opens an iOS-style screen with live previews of every widget, one-tap **Add** buttons
 (`requestPinAppWidget`), and a weather location card where you can search for a city or use the
 device location. Strings are translated to Arabic and French.
+
+### Create My Widget
+
+Android 17's **Create My Widget** uses generative AI. This app ships an offline equivalent: open
+**Create my widget**, type a description such as “ساعة وبطارية داكنة” or “weather and clock in
+blue”, and the parser picks the items, theme and accent. You can also toggle the items and colors
+manually, watch the live preview, and add the widget. Each custom widget stores its own
+configuration, so several custom widgets can coexist.
 
 ## Requirements
 
@@ -81,12 +93,17 @@ app/src/main/java/com/example/ioswidgets/
   AnalogClockWidget.kt              Glance analog clock (2x2)
   ClockFace.kt                      Canvas-drawn analog clock face
   ClockText.kt                      Locale-aware time and date formatting
+  CustomWidget.kt                   Configurable RemoteViews widget
+  CustomWidgetConfig.kt             Config model, storage and description parser
+  CustomWidgetConfigActivity.kt     Create My Widget builder
+  CustomWidgetReceiver.kt           Custom widget provider
   TimeTicker.kt                     Minute-by-minute clock refresh
   *Receiver.kt                      Widget providers
   MainActivity.kt                   iOS-style previews and pin buttons
   WeatherSettings.kt                City search and location card
 app/src/test/java/com/example/ioswidgets/
   CalendarTextTest.kt  MonthGridTest.kt  ClockTextTest.kt  WeatherCodeTest.kt
+  CustomWidgetDescriptionTest.kt
 app/src/main/res/
   xml/*_widget_info.xml             Widget metadata and previews
   drawable/ic_weather_*.xml         Weather icons

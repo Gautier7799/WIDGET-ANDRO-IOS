@@ -59,4 +59,28 @@
     <string name="analog_clock_widget_desc">iOS-style analog clock widget</string>
     <string name="app_analog_clock_title">Analog clock</string>
     <string name="app_add_analog_clock_widget">Add analog clock</string>
+
+    <string name="custom_widget_label">Create My Widget</string>
+    <string name="custom_widget_desc">Build your own iOS-style widget</string>
+    <string name="custom_battery_value">%1$d%%</string>
+    <string name="custom_title">Create my widget</string>
+    <string name="custom_subtitle">Describe it, pick what to show, choose a style, then add it to your home screen.</string>
+    <string name="custom_describe">Describe your widget</string>
+    <string name="custom_describe_hint">Clock, date, battery and weather in dark mode</string>
+    <string name="custom_generate">Generate</string>
+    <string name="custom_preview">Preview</string>
+    <string name="custom_items">Show</string>
+    <string name="custom_item_clock">Clock</string>
+    <string name="custom_item_date">Date</string>
+    <string name="custom_item_battery">Battery</string>
+    <string name="custom_item_weather">Weather</string>
+    <string name="custom_theme">Style</string>
+    <string name="custom_theme_system">Auto</string>
+    <string name="custom_theme_light">Light</string>
+    <string name="custom_theme_dark">Dark</string>
+    <string name="custom_accent">Color</string>
+    <string name="custom_add">Add widget</string>
+    <string name="custom_cancel">Cancel</string>
+    <string name="app_create_widget_title">Create your own widget</string>
+    <string name="app_create_widget_button">Create my widget</string>
 </resources>

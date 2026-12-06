@@ -59,4 +59,28 @@
     <string name="analog_clock_widget_desc">Widget d’horloge analogique façon iOS</string>
     <string name="app_analog_clock_title">Horloge analogique</string>
     <string name="app_add_analog_clock_widget">Ajouter l’horloge analogique</string>
+
+    <string name="custom_widget_label">Créer mon widget</string>
+    <string name="custom_widget_desc">Créez votre widget façon iOS</string>
+    <string name="custom_battery_value">%1$d%%</string>
+    <string name="custom_title">Créer mon widget</string>
+    <string name="custom_subtitle">Décrivez-le, choisissez son contenu et son style, puis ajoutez-le à votre écran d’accueil.</string>
+    <string name="custom_describe">Décrivez votre widget</string>
+    <string name="custom_describe_hint">Horloge, date, batterie et météo en mode sombre</string>
+    <string name="custom_generate">Générer</string>
+    <string name="custom_preview">Aperçu</string>
+    <string name="custom_items">Afficher</string>
+    <string name="custom_item_clock">Horloge</string>
+    <string name="custom_item_date">Date</string>
+    <string name="custom_item_battery">Batterie</string>
+    <string name="custom_item_weather">Météo</string>
+    <string name="custom_theme">Style</string>
+    <string name="custom_theme_system">Auto</string>
+    <string name="custom_theme_light">Clair</string>
+    <string name="custom_theme_dark">Sombre</string>
+    <string name="custom_accent">Couleur</string>
+    <string name="custom_add">Ajouter le widget</string>
+    <string name="custom_cancel">Annuler</string>
+    <string name="app_create_widget_title">Créez votre widget</string>
+    <string name="app_create_widget_button">Créer mon widget</string>
 </resources>
