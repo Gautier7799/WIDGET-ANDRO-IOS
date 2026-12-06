@@ -54,13 +54,14 @@ object BatteryReader {
             context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         }.getOrNull()
 
+        val rawLevel = sticky?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = sticky?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val stickyLevel = percent(rawLevel, scale)
         val propertyLevel = manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
-        val level = if (propertyLevel in 0..100) {
-            propertyLevel
-        } else {
-            val rawLevel = sticky?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = sticky?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-            percent(rawLevel, scale)
+        val level = when {
+            propertyLevel in 1..100 -> propertyLevel
+            stickyLevel in 0..100 -> stickyLevel
+            else -> 0
         }
 
         val charging = manager?.isCharging ?: run {
