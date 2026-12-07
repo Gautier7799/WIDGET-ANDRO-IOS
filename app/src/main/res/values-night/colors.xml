@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="calendar_card_background">#1C1C1E</color>
+    <color name="calendar_accent">#FF453A</color>
+    <color name="calendar_day">#FFFFFF</color>
+    <color name="calendar_month">#8E8E93</color>
+    <color name="app_background">#000000</color>
+    <color name="battery_card_background">#3A3A3C</color>
+    <color name="battery_ring_track">#2C2C2E</color>
+    <color name="smart_stack_dot_off">#3A3A3C</color>
+</resources>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iOS Widgets</string>
+    <string name="app_subtitle">Widgets calendrier, batterie, météo et horloge façon iOS pour votre écran d’accueil.</string>
+    <string name="app_add_widget">Ajouter à l\'écran d\'accueil</string>
+    <string name="app_pin_unsupported">Pour ajouter le widget, appuyez longuement sur l\'écran d\'accueil puis choisissez Widgets.</string>
+    <string name="app_how_to">Ajoutez-le à votre écran d\'accueil</string>
+    <string name="app_steps">1. Appuyez longuement sur un espace vide de l’écran d’accueil.
+2. Touchez Widgets.
+3. Choisissez iOS Calendar, iOS Battery, iOS Weather ou iOS Clock.</string>
+    <string name="app_note">Les widgets suivent la langue et le thème de votre appareil. La météo utilise Open-Meteo et votre position approximative par IP, sauf si vous définissez une ville.</string>
+
+    <string name="calendar_widget_label">Calendrier iOS</string>
+    <string name="calendar_widget_desc">Widget calendrier façon iOS</string>
+    <string name="calendar_preview_weekday">LUNDI</string>
+    <string name="calendar_preview_day">9</string>
+    <string name="calendar_preview_month">juin</string>
+
+    <string name="month_widget_label">Calendrier du mois</string>
+    <string name="month_widget_desc">Widget calendrier mensuel façon iOS</string>
+    <string name="app_month_title">Calendrier du mois</string>
+    <string name="app_add_month_widget">Ajouter le calendrier du mois</string>
+
+    <string name="battery_widget_label">Batterie iOS</string>
+    <string name="battery_widget_desc">Widget de batterie façon iOS</string>
+    <string name="battery_label">Batterie</string>
+    <string name="battery_charging">En charge</string>
+    <string name="app_battery_title">Batterie</string>
+    <string name="app_add_battery_widget">Ajouter le widget batterie</string>
+
+    <string name="weather_widget_label">Météo iOS</string>
+    <string name="weather_widget_desc">Widget météo actuel façon iOS</string>
+    <string name="app_weather_title">Météo</string>
+    <string name="app_add_weather_widget">Ajouter le widget météo</string>
+    <string name="weather_set_city">Définissez une ville dans l’application</string>
+    <string name="weather_clear">Dégagé</string>
+    <string name="weather_partly">Partiellement nuageux</string>
+    <string name="weather_cloudy">Nuageux</string>
+    <string name="weather_fog">Brouillard</string>
+    <string name="weather_drizzle">Bruine</string>
+    <string name="weather_rain">Pluie</string>
+    <string name="weather_snow">Neige</string>
+    <string name="weather_storm">Orage</string>
+    <string name="app_weather_location">Emplacement</string>
+    <string name="app_city_hint">Ville</string>
+    <string name="app_city_search">Rechercher</string>
+    <string name="app_city_saved">Ville enregistrée</string>
+    <string name="app_location_unavailable">Position indisponible. Recherchez une ville.</string>
+    <string name="app_city_not_found">Ville introuvable</string>
+    <string name="app_use_location">Utiliser ma position</string>
+    <string name="app_location_denied">Autorisation de localisation refusée</string>
+    <string name="app_my_location">Ma position</string>
+
+    <string name="clock_widget_label">Horloge iOS</string>
+    <string name="clock_widget_desc">Widget d’horloge numérique façon iOS</string>
+    <string name="app_clock_title">Horloge</string>
+    <string name="app_add_clock_widget">Ajouter le widget horloge</string>
+    <string name="analog_clock_widget_label">Horloge iOS (analogique)</string>
+    <string name="analog_clock_widget_desc">Widget d’horloge analogique façon iOS</string>
+    <string name="app_analog_clock_title">Horloge analogique</string>
+    <string name="app_add_analog_clock_widget">Ajouter l’horloge analogique</string>
+
+    <string name="custom_widget_label">Créer mon widget</string>
+    <string name="custom_widget_desc">Créez votre widget façon iOS</string>
+    <string name="custom_battery_value">%1$d%%</string>
+    <string name="custom_title">Créer mon widget</string>
+    <string name="custom_subtitle">Décrivez-le, choisissez son contenu et son style, puis ajoutez-le à votre écran d’accueil.</string>
+    <string name="custom_describe">Décrivez votre widget</string>
+    <string name="custom_describe_hint">Horloge, date, batterie et météo en mode sombre</string>
+    <string name="custom_generate">Générer</string>
+    <string name="custom_preview">Aperçu</string>
+    <string name="custom_items">Afficher</string>
+    <string name="custom_item_clock">Horloge</string>
+    <string name="custom_item_date">Date</string>
+    <string name="custom_item_battery">Batterie</string>
+    <string name="custom_item_weather">Météo</string>
+    <string name="custom_theme">Style</string>
+    <string name="custom_theme_system">Auto</string>
+    <string name="custom_theme_light">Clair</string>
+    <string name="custom_theme_dark">Sombre</string>
+    <string name="custom_accent">Couleur</string>
+    <string name="custom_add">Ajouter le widget</string>
+    <string name="custom_cancel">Annuler</string>
+    <string name="app_create_widget_title">Créez votre widget</string>
+    <string name="app_create_widget_button">Créer mon widget</string>
+    <string name="app_refresh_widgets">Actualiser les widgets</string>
+    <string name="app_preview_note">L’aperçu dans le sélecteur est statique. Une fois placé, le widget lit les données réelles du système.</string>
+
+
+    <string name="smart_stack_widget_label">Pile intelligente</string>
+    <string name="smart_stack_widget_desc">Une carte qui alterne horloge, météo, batterie et calendrier</string>
+    <string name="smart_stack_preview_date">lundi 9 juin</string>
+    <string name="app_smart_stack_title">Pile intelligente</string>
+    <string name="app_add_smart_stack_widget">Ajouter la pile intelligente</string>
+    <string name="smart_stack_subtitle">Une carte 4x2 qui alterne horloge, météo, batterie et calendrier. Touchez-la pour changer de page.</string>
+
+    <string name="accessory_widget_label">Accessoire intelligent</string>
+    <string name="accessory_widget_desc">Batterie d’un accessoire Bluetooth, associé ou proche</string>
+    <string name="accessory_title">Accessoire intelligent</string>
+    <string name="accessory_subtitle">Choisissez un appareil Bluetooth associé, ou recherchez un casque proche pas encore associé. Le widget lit son service de batterie standard.</string>
+    <string name="accessory_permission">Autoriser l’accès Bluetooth</string>
+    <string name="accessory_permission_denied">L’autorisation Bluetooth est nécessaire pour lire la batterie.</string>
+    <string name="accessory_no_devices">Aucun appareil trouvé. Allumez votre casque puis recherchez les appareils proches.</string>
+    <string name="accessory_pick">Choisir un appareil</string>
+    <string name="accessory_add">Ajouter le widget</string>
+    <string name="accessory_none">Aucun appareil</string>
+    <string name="accessory_unknown">Batterie indisponible</string>
+    <string name="app_accessory_title">Batterie de l’accessoire</string>
+    <string name="app_add_accessory_widget">Ajouter le widget d’accessoire</string>
+
+    <string name="accessory_choose_hint">Touchez un appareil pour le sélectionner. Le widget l’utilisera.</string>
+    <string name="accessory_test">Tester la batterie</string>
+    <string name="accessory_testing">Lecture de la batterie…</string>
+    <string name="accessory_test_result">Résultat : %1$s</string>
+
+    <string name="accessory_choose_image">Choisir l’image du widget</string>
+    <string name="accessory_remove_image">Supprimer l’image</string>
+
+    <string name="accessory_paired">Associé</string>
+    <string name="accessory_not_paired">Pas encore associé</string>
+    <string name="accessory_pairing">Association…</string>
+    <string name="accessory_scan">Rechercher des appareils proches</string>
+    <string name="accessory_scanning">Recherche…</string>
+    <string name="accessory_allow_scan">Autoriser la recherche d’appareils</string>
+    <string name="accessory_open_settings">Ouvrir les réglages Bluetooth</string>
+    <string name="accessory_error_permission">L’autorisation Bluetooth est absente.</string>
+    <string name="accessory_error_bluetooth_off">Le Bluetooth est désactivé.</string>
+    <string name="accessory_error_connect">Connexion à l’appareil impossible.</string>
+    <string name="accessory_error_service">L’appareil n’expose pas le service de batterie standard.</string>
+    <string name="accessory_error_timeout">L’appareil n’a pas répondu à temps.</string>
+    <string name="accessory_error_read">La valeur de batterie n’a pas pu être lue.</string>
+    <string name="accessory_error_auth">Cet accessoire doit d’abord être associé au téléphone. Touchez « Tester la batterie » pour lancer l’association.</string>
+    <string name="accessory_error_bond">L’association avec l’accessoire a échoué. Réessayez depuis les réglages Bluetooth.</string>
+
+    <string name="app_city_online_search">Rechercher en ligne</string>
+    <string name="app_city_online_empty">Aucun résultat. Essayez une autre orthographe.</string>
+    <string name="app_location_searching">Localisation…</string>
+
+    <string name="custom_templates">Modèles</string>
+    <string name="custom_template_daily">Quotidien</string>
+    <string name="custom_template_focus">Focus</string>
+    <string name="custom_template_weather">Météo</string>
+    <string name="custom_template_full">Complet</string>
+    <string name="custom_template_night">Nuit</string>
+    <string name="custom_template_minimal">Minimal</string>
+    <string name="custom_theme_glass">Verre</string>
+    <string name="custom_theme_gradient">Dégradé</string>
+
+    <string name="widget_refresh">Actualiser</string>
+</resources>

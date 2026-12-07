@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iOS Widgets</string>
+    <string name="app_subtitle">iOS-style calendar, battery, weather and clock widgets for your home screen.</string>
+    <string name="app_add_widget">Add to home screen</string>
+    <string name="app_pin_unsupported">To add the widget, long-press the home screen and choose Widgets.</string>
+    <string name="app_how_to">Add it to your home screen</string>
+    <string name="app_steps">1. Long-press an empty spot on the home screen.
+2. Tap Widgets.
+3. Pick iOS Calendar, iOS Battery, iOS Weather or iOS Clock.</string>
+    <string name="app_note">Widgets follow your device language and theme. Weather uses Open-Meteo and your approximate IP location unless you set a city.</string>
+
+    <string name="calendar_widget_label">iOS Calendar</string>
+    <string name="calendar_widget_desc">iOS-style calendar widget</string>
+    <string name="calendar_preview_weekday">MONDAY</string>
+    <string name="calendar_preview_day">9</string>
+    <string name="calendar_preview_month">June</string>
+
+    <string name="month_widget_label">iOS Month Calendar</string>
+    <string name="month_widget_desc">iOS-style month calendar widget</string>
+    <string name="app_month_title">Month calendar</string>
+    <string name="app_add_month_widget">Add month calendar</string>
+
+    <string name="battery_widget_label">iOS Battery</string>
+    <string name="battery_widget_desc">iOS-style battery widget</string>
+    <string name="battery_label">Battery</string>
+    <string name="battery_charging">Charging</string>
+    <string name="app_battery_title">Battery</string>
+    <string name="app_add_battery_widget">Add battery widget</string>
+
+    <string name="weather_widget_label">iOS Weather</string>
+    <string name="weather_widget_desc">iOS-style current weather widget</string>
+    <string name="app_weather_title">Weather</string>
+    <string name="app_add_weather_widget">Add weather widget</string>
+    <string name="weather_set_city">Set a city in the app</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly">Partly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_storm">Thunderstorm</string>
+    <string name="app_weather_location">Location</string>
+    <string name="app_city_hint">City</string>
+    <string name="app_city_search">Search</string>
+    <string name="app_city_saved">City saved</string>
+    <string name="app_location_unavailable">Location unavailable. Search for a city instead.</string>
+    <string name="app_city_not_found">City not found</string>
+    <string name="app_use_location">Use my location</string>
+    <string name="app_location_denied">Location permission denied</string>
+    <string name="app_my_location">My location</string>
+
+    <string name="clock_widget_label">iOS Clock</string>
+    <string name="clock_widget_desc">iOS-style digital clock widget</string>
+    <string name="app_clock_title">Clock</string>
+    <string name="app_add_clock_widget">Add clock widget</string>
+    <string name="analog_clock_widget_label">iOS Clock (Analog)</string>
+    <string name="analog_clock_widget_desc">iOS-style analog clock widget</string>
+    <string name="app_analog_clock_title">Analog clock</string>
+    <string name="app_add_analog_clock_widget">Add analog clock</string>
+
+    <string name="custom_widget_label">Create My Widget</string>
+    <string name="custom_widget_desc">Build your own iOS-style widget</string>
+    <string name="custom_battery_value">%1$d%%</string>
+    <string name="custom_title">Create my widget</string>
+    <string name="custom_subtitle">Describe it, pick what to show, choose a style, then add it to your home screen.</string>
+    <string name="custom_describe">Describe your widget</string>
+    <string name="custom_describe_hint">Clock, date, battery and weather in dark mode</string>
+    <string name="custom_generate">Generate</string>
+    <string name="custom_preview">Preview</string>
+    <string name="custom_items">Show</string>
+    <string name="custom_item_clock">Clock</string>
+    <string name="custom_item_date">Date</string>
+    <string name="custom_item_battery">Battery</string>
+    <string name="custom_item_weather">Weather</string>
+    <string name="custom_theme">Style</string>
+    <string name="custom_theme_system">Auto</string>
+    <string name="custom_theme_light">Light</string>
+    <string name="custom_theme_dark">Dark</string>
+    <string name="custom_accent">Color</string>
+    <string name="custom_add">Add widget</string>
+    <string name="custom_cancel">Cancel</string>
+    <string name="app_create_widget_title">Create your own widget</string>
+    <string name="app_create_widget_button">Create my widget</string>
+    <string name="app_refresh_widgets">Refresh all widgets</string>
+    <string name="app_preview_note">The widget picker shows a static preview. Once placed, every widget reads live system data.</string>
+
+
+    <string name="smart_stack_widget_label">Smart Stack</string>
+    <string name="smart_stack_widget_desc">One card that rotates between clock, weather, battery and calendar</string>
+    <string name="smart_stack_preview_date">Monday, June 9</string>
+    <string name="app_smart_stack_title">Smart Stack</string>
+    <string name="app_add_smart_stack_widget">Add Smart Stack</string>
+    <string name="smart_stack_subtitle">One 4x2 card that rotates between the clock, weather, battery and calendar. Tap it to switch pages.</string>
+
+    <string name="accessory_widget_label">Smart Accessory</string>
+    <string name="accessory_widget_desc">Battery of a Bluetooth accessory, paired or nearby</string>
+    <string name="accessory_title">Smart accessory</string>
+    <string name="accessory_subtitle">Pick a paired Bluetooth device, or scan for nearby headphones that are not paired yet. The widget reads its standard Battery Service.</string>
+    <string name="accessory_permission">Allow Bluetooth access</string>
+    <string name="accessory_permission_denied">Bluetooth permission is required to read the accessory battery.</string>
+    <string name="accessory_no_devices">No device found yet. Turn your headphones on, then scan for nearby devices.</string>
+    <string name="accessory_pick">Choose a device</string>
+    <string name="accessory_add">Add accessory widget</string>
+    <string name="accessory_none">No device</string>
+    <string name="accessory_unknown">Battery unavailable</string>
+    <string name="app_accessory_title">Smart accessory battery</string>
+    <string name="app_add_accessory_widget">Add smart accessory widget</string>
+
+    <string name="accessory_choose_hint">Tap a device to select it. The widget uses this device.</string>
+    <string name="accessory_test">Test battery</string>
+    <string name="accessory_testing">Reading battery…</string>
+    <string name="accessory_test_result">Result: %1$s</string>
+
+    <string name="accessory_choose_image">Choose widget image</string>
+    <string name="accessory_remove_image">Remove image</string>
+
+    <string name="accessory_paired">Paired</string>
+    <string name="accessory_not_paired">Not paired yet</string>
+    <string name="accessory_pairing">Pairing…</string>
+    <string name="accessory_scan">Scan for nearby devices</string>
+    <string name="accessory_scanning">Scanning…</string>
+    <string name="accessory_allow_scan">Allow nearby-device scan</string>
+    <string name="accessory_open_settings">Open Bluetooth settings</string>
+    <string name="accessory_error_permission">Bluetooth permission is missing.</string>
+    <string name="accessory_error_bluetooth_off">Bluetooth is off.</string>
+    <string name="accessory_error_connect">Could not connect to the device.</string>
+    <string name="accessory_error_service">The device does not expose the standard Battery Service.</string>
+    <string name="accessory_error_timeout">The device did not answer in time.</string>
+    <string name="accessory_error_read">The battery value could not be read.</string>
+    <string name="accessory_error_auth">This accessory must be paired with the phone first. Tap Test battery to start pairing.</string>
+    <string name="accessory_error_bond">Pairing with the accessory failed. Try again from Bluetooth settings.</string>
+
+    <string name="app_city_online_search">Search online</string>
+    <string name="app_city_online_empty">No results. Try another spelling.</string>
+    <string name="app_location_searching">Getting location…</string>
+
+    <string name="custom_templates">Templates</string>
+    <string name="custom_template_daily">Daily</string>
+    <string name="custom_template_focus">Focus</string>
+    <string name="custom_template_weather">Weather</string>
+    <string name="custom_template_full">Full</string>
+    <string name="custom_template_night">Night</string>
+    <string name="custom_template_minimal">Minimal</string>
+    <string name="custom_theme_glass">Glass</string>
+    <string name="custom_theme_gradient">Gradient</string>
+
+    <string name="widget_refresh">Refresh</string>
+</resources>
