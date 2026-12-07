@@ -63,6 +63,14 @@ blue”, and the parser picks the items, theme and accent. You can also toggle t
 manually, watch the live preview, and add the widget. Each custom widget stores its own
 configuration, so several custom widgets can coexist.
 
+## Reliability and release
+
+- A `WorkManager` periodic job (`WidgetUpdateWorker`, every 15 minutes) refreshes all widgets even
+  after the system kills the app process. It does nothing when no widget is placed.
+- Release builds use R8 shrinking. To sign them, create a git-ignored `keystore.properties` with
+  `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease`.
+- Backup is disabled because widget IDs are not restored on a new device.
+
 ## Requirements
 
 - Android 12 (API 31) or newer
