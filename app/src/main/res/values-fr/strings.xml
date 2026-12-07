@@ -86,6 +86,14 @@
     <string name="app_refresh_widgets">Actualiser les widgets</string>
     <string name="app_preview_note">L’aperçu dans le sélecteur est statique. Une fois placé, le widget lit les données réelles du système.</string>
 
+
+    <string name="smart_stack_widget_label">Pile intelligente</string>
+    <string name="smart_stack_widget_desc">Une carte qui alterne horloge, météo, batterie et calendrier</string>
+    <string name="smart_stack_preview_date">lundi 9 juin</string>
+    <string name="app_smart_stack_title">Pile intelligente</string>
+    <string name="app_add_smart_stack_widget">Ajouter la pile intelligente</string>
+    <string name="smart_stack_subtitle">Une carte 4x2 qui alterne horloge, météo, batterie et calendrier. Touchez-la pour changer de page.</string>
+
     <string name="accessory_widget_label">Accessoire intelligent</string>
     <string name="accessory_widget_desc">Batterie d’un accessoire Bluetooth, associé ou proche</string>
     <string name="accessory_title">Accessoire intelligent</string>

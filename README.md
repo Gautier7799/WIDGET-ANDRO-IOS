@@ -15,6 +15,9 @@ An Android app with eight iOS-style widgets, including a Create My Widget builde
 8. **Smart accessory** (2x2): the battery of a Bluetooth headset or watch, read from the standard
    Bluetooth LE Battery Service. The device does not have to be paired with Android first: the app
    scans for nearby accessories and pairs on demand.
+9. **Smart Stack** (4x2): one card that rotates between the clock, weather, battery and calendar.
+   It follows the context (battery while charging, weather in the morning, calendar in the evening)
+   and switches page when tapped, with page dots like an iOS stack.
 
 All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#30D158` green,
 `#8E8E93` gray, `#FFFFFF` light card and `#1C1C1E` dark card.
@@ -50,6 +53,11 @@ launcher to update every 30 minutes (the Android equivalent of a WidgetKit timel
   image**; it is copied into the app and shown inside the widget. **Test battery** reports the exact
   failure (permission, Bluetooth off, connect, missing Battery Service, timeout, read error, pairing
   required or pairing failed).
+- **Smart Stack**: a single 4x2 RemoteViews card with four pages. The page follows the time of day
+  and charging state (see `SmartStackLogic`), a tap advances to the next page and remembers that
+  choice for three hours, and the page dots show where you are. Weather is skipped while no city is
+  configured, and the card falls back to the clock. It is refreshed by the same 15-minute worker and
+  by time, locale, time-zone and power broadcasts.
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).
@@ -136,6 +144,9 @@ app/src/main/java/com/example/ioswidgets/
   AccessoryBattery.kt               Bluetooth LE Battery Service reader, scanner and cache
   AccessoryGatt.kt                  Pure GATT status and device-name helpers
   AccessoryWidget.kt                Glance accessory battery widget (2x2)
+  SmartStackWidget.kt               Smart Stack card, page store and RemoteViews builder
+  SmartStackLogic.kt                Pure page order and contextual rotation rules
+  SmartStackWidgetReceiver.kt       Smart Stack provider and tap-to-advance receiver
   AccessoryWidgetConfigActivity.kt  Device picker and nearby scan
   AccessoryWidgetReceiver.kt        Accessory widget provider
   TimeTicker.kt                     Minute-by-minute clock refresh
@@ -145,7 +156,7 @@ app/src/main/java/com/example/ioswidgets/
 app/src/test/java/com/example/ioswidgets/
   CalendarTextTest.kt  MonthGridTest.kt  ClockTextTest.kt  WeatherCodeTest.kt
   CustomWidgetDescriptionTest.kt
-  AccessoryBatteryReaderTest.kt  AccessoryGattTest.kt
+  AccessoryBatteryReaderTest.kt  AccessoryGattTest.kt  SmartStackLogicTest.kt
 app/src/main/res/
   xml/*_widget_info.xml             Widget metadata and previews
   drawable/ic_weather_*.xml         Weather icons

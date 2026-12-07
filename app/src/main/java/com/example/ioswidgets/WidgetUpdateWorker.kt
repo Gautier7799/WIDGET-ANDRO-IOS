@@ -57,6 +57,7 @@ class WidgetUpdateWorker(
         }
 
         private val receivers = listOf(
+            SmartStackWidgetReceiver::class.java,
             CalendarWidgetReceiver::class.java,
             MonthCalendarWidgetReceiver::class.java,
             BatteryWidgetReceiver::class.java,

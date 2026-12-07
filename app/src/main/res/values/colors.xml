@@ -11,4 +11,5 @@
     <color name="battery_ring_progress">#30D158</color>
     <color name="battery_text">#FFFFFF</color>
     <color name="ic_launcher_background">#FF3B30</color>
+    <color name="smart_stack_dot_off">#D1D1D6</color>
 </resources>

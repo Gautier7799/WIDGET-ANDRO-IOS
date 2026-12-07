@@ -11,6 +11,7 @@ import androidx.glance.appwidget.updateAll
 
 object WidgetRefresher {
     suspend fun refreshAll(context: Context) {
+        SmartStackWidget().updateAll(context)
         CalendarWidget().updateAll(context)
         MonthCalendarWidget().updateAll(context)
         BatteryWidget().updateAll(context)

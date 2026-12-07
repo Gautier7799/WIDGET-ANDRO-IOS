@@ -7,4 +7,5 @@
     <color name="app_background">#000000</color>
     <color name="battery_card_background">#3A3A3C</color>
     <color name="battery_ring_track">#2C2C2E</color>
+    <color name="smart_stack_dot_off">#3A3A3C</color>
 </resources>

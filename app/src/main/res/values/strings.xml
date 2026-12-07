@@ -86,6 +86,14 @@
     <string name="app_refresh_widgets">Refresh all widgets</string>
     <string name="app_preview_note">The widget picker shows a static preview. Once placed, every widget reads live system data.</string>
 
+
+    <string name="smart_stack_widget_label">Smart Stack</string>
+    <string name="smart_stack_widget_desc">One card that rotates between clock, weather, battery and calendar</string>
+    <string name="smart_stack_preview_date">Monday, June 9</string>
+    <string name="app_smart_stack_title">Smart Stack</string>
+    <string name="app_add_smart_stack_widget">Add Smart Stack</string>
+    <string name="smart_stack_subtitle">One 4x2 card that rotates between the clock, weather, battery and calendar. Tap it to switch pages.</string>
+
     <string name="accessory_widget_label">Smart Accessory</string>
     <string name="accessory_widget_desc">Battery of a Bluetooth accessory, paired or nearby</string>
     <string name="accessory_title">Smart accessory</string>

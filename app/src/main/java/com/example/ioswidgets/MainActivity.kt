@@ -100,6 +100,7 @@ class MainActivity : ComponentActivity() {
                 MainScreen(
                     darkTheme = darkTheme,
                     canPinWidget = canPinWidget,
+                    onPinSmartStackWidget = { pinWidget(SmartStackWidgetReceiver::class.java) },
                     onPinDateWidget = { pinWidget(CalendarWidgetReceiver::class.java) },
                     onPinMonthWidget = { pinWidget(MonthCalendarWidgetReceiver::class.java) },
                     onPinBatteryWidget = { pinWidget(BatteryWidgetReceiver::class.java) },
@@ -125,6 +126,7 @@ class MainActivity : ComponentActivity() {
 private fun MainScreen(
     darkTheme: Boolean,
     canPinWidget: Boolean,
+    onPinSmartStackWidget: () -> Unit,
     onPinDateWidget: () -> Unit,
     onPinMonthWidget: () -> Unit,
     onPinBatteryWidget: () -> Unit,
@@ -181,6 +183,22 @@ private fun MainScreen(
                     color = secondaryText,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
+                )
+            }
+
+            SectionTitle(stringResource(R.string.app_smart_stack_title), primaryText)
+            Text(
+                text = stringResource(R.string.smart_stack_subtitle),
+                color = secondaryText,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+            SmartStackCardPreview(darkTheme = darkTheme)
+            if (canPinWidget) {
+                IosButton(
+                    stringResource(R.string.app_add_smart_stack_widget),
+                    accent,
+                    onPinSmartStackWidget,
                 )
             }
 
@@ -568,6 +586,57 @@ private fun AnalogClockCardPreview(darkTheme: Boolean) {
             contentDescription = null,
             modifier = Modifier.size(120.dp),
         )
+    }
+}
+
+@Composable
+private fun SmartStackCardPreview(darkTheme: Boolean) {
+    val context = LocalContext.current
+    val cardColor = if (darkTheme) IosCardDark else IosCard
+    val primaryText = if (darkTheme) Color.White else Color.Black
+    val secondaryText = if (darkTheme) IosGrayDark else IosGray
+    val activeDot = Color(0xFF8E8E93)
+    val inactiveDot = if (darkTheme) Color(0xFF3A3A3C) else Color(0xFFD1D1D6)
+    val time = ClockText.time(LocalTime.now(), DateFormat.is24HourFormat(context))
+    val date = ClockText.date(LocalDate.now(), Locale.getDefault())
+
+    Column(
+        modifier = Modifier
+            .width(250.dp)
+            .height(110.dp)
+            .background(cardColor, RoundedCornerShape(22.dp))
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 8.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = time,
+                color = primaryText,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = date,
+                color = secondaryText,
+                fontSize = 12.sp,
+                maxLines = 1,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            repeat(4) { index ->
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(6.dp)
+                        .background(if (index == 0) activeDot else inactiveDot, CircleShape),
+                )
+            }
+        }
     }
 }
 

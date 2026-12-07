@@ -86,6 +86,14 @@
     <string name="app_refresh_widgets">تحديث كل الويدجتات</string>
     <string name="app_preview_note">معاينة الويدجت في قائمة الإضافة ثابتة. بعد وضع الويدجت على الشاشة، يقرأ بيانات النظام الحية.</string>
 
+
+    <string name="smart_stack_widget_label">المجموعة الذكية</string>
+    <string name="smart_stack_widget_desc">بطاقة واحدة تتبدّل بين الساعة والطقس والبطارية والتقويم</string>
+    <string name="smart_stack_preview_date">الاثنين، 9 يونيو</string>
+    <string name="app_smart_stack_title">المجموعة الذكية</string>
+    <string name="app_add_smart_stack_widget">أضف المجموعة الذكية</string>
+    <string name="smart_stack_subtitle">بطاقة واحدة بحجم 4×2 تتبدّل بين الساعة والطقس والبطارية والتقويم. اضغط عليها لتغيير الصفحة.</string>
+
     <string name="accessory_widget_label">سماعة ذكية</string>
     <string name="accessory_widget_desc">بطارية سماعة بلوتوث مقترنة أو قريبة</string>
     <string name="accessory_title">سماعة ذكية</string>
