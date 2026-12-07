@@ -87,12 +87,12 @@
     <string name="app_preview_note">The widget picker shows a static preview. Once placed, every widget reads live system data.</string>
 
     <string name="accessory_widget_label">Smart Accessory</string>
-    <string name="accessory_widget_desc">Battery of a paired Bluetooth accessory</string>
+    <string name="accessory_widget_desc">Battery of a Bluetooth accessory, paired or nearby</string>
     <string name="accessory_title">Smart accessory</string>
-    <string name="accessory_subtitle">Pick a paired Bluetooth device. The widget reads its standard Battery Service.</string>
+    <string name="accessory_subtitle">Pick a paired Bluetooth device, or scan for nearby headphones that are not paired yet. The widget reads its standard Battery Service.</string>
     <string name="accessory_permission">Allow Bluetooth access</string>
     <string name="accessory_permission_denied">Bluetooth permission is required to read the accessory battery.</string>
-    <string name="accessory_no_devices">Pair your headphones or watch in Bluetooth settings first.</string>
+    <string name="accessory_no_devices">No device found yet. Turn your headphones on, then scan for nearby devices.</string>
     <string name="accessory_pick">Choose a device</string>
     <string name="accessory_add">Add accessory widget</string>
     <string name="accessory_none">No device</string>
@@ -108,6 +108,9 @@
     <string name="accessory_choose_image">Choose widget image</string>
     <string name="accessory_remove_image">Remove image</string>
 
+    <string name="accessory_paired">Paired</string>
+    <string name="accessory_not_paired">Not paired yet</string>
+    <string name="accessory_pairing">Pairing…</string>
     <string name="accessory_scan">Scan for nearby devices</string>
     <string name="accessory_scanning">Scanning…</string>
     <string name="accessory_allow_scan">Allow nearby-device scan</string>
@@ -118,6 +121,8 @@
     <string name="accessory_error_service">The device does not expose the standard Battery Service.</string>
     <string name="accessory_error_timeout">The device did not answer in time.</string>
     <string name="accessory_error_read">The battery value could not be read.</string>
+    <string name="accessory_error_auth">This accessory must be paired with the phone first. Tap Test battery to start pairing.</string>
+    <string name="accessory_error_bond">Pairing with the accessory failed. Try again from Bluetooth settings.</string>
 
     <string name="app_city_online_search">Search online</string>
     <string name="app_city_online_empty">No results. Try another spelling.</string>

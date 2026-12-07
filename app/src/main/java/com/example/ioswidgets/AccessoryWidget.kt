@@ -45,7 +45,7 @@ class AccessoryWidget : GlanceAppWidget() {
         val device = AccessoryStore.load(context, appWidgetId)
         val level = device?.let {
             AccessoryStore.cachedBattery(context, appWidgetId)
-                ?: AccessoryBatteryReader.read(context, it.address)?.also { value ->
+                ?: AccessoryBatteryReader.read(context, it.address, it.addressType)?.also { value ->
                     AccessoryStore.saveBattery(context, appWidgetId, value)
                 }
         }

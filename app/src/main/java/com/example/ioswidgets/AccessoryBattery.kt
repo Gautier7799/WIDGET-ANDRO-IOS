@@ -33,7 +33,12 @@ import java.io.FileOutputStream
 import java.util.UUID
 import kotlin.math.min
 
-data class AccessoryDevice(val name: String, val address: String)
+data class AccessoryDevice(
+    val name: String,
+    val address: String,
+    val addressType: Int = BluetoothDevice.ADDRESS_TYPE_PUBLIC,
+    val bonded: Boolean = false,
+)
 
 object AccessoryStore {
     private const val PREFS = "accessory_widget"
@@ -44,6 +49,7 @@ object AccessoryStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("name_$appWidgetId", device.name)
             .putString("address_$appWidgetId", device.address)
+            .putInt("addrtype_$appWidgetId", device.addressType)
             .remove("level_$appWidgetId")
             .remove("time_$appWidgetId")
             .apply()
@@ -54,6 +60,7 @@ object AccessoryStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("default_name", device.name)
             .putString("default_address", device.address)
+            .putInt("default_addrtype", device.addressType)
             .apply()
     }
 
@@ -61,7 +68,8 @@ object AccessoryStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val address = prefs.getString("default_address", null) ?: return null
         val name = prefs.getString("default_name", null) ?: address
-        return AccessoryDevice(name, address)
+        val type = prefs.getInt("default_addrtype", BluetoothDevice.ADDRESS_TYPE_PUBLIC)
+        return AccessoryDevice(name, address, type)
     }
 
     fun load(context: Context, appWidgetId: Int): AccessoryDevice? {
@@ -72,7 +80,11 @@ object AccessoryStore {
         val name = prefs.getString("name_$appWidgetId", null)
             ?: prefs.getString("default_name", null)
             ?: address
-        return AccessoryDevice(name, address)
+        val type = prefs.getInt(
+            "addrtype_$appWidgetId",
+            prefs.getInt("default_addrtype", BluetoothDevice.ADDRESS_TYPE_PUBLIC),
+        )
+        return AccessoryDevice(name, address, type)
     }
 
     fun saveBattery(context: Context, appWidgetId: Int, level: Int) {
@@ -142,7 +154,7 @@ object AccessoryStore {
 }
 
 object AccessoryBatteryReader {
-    private val BATTERY_SERVICE: UUID = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
+    val BATTERY_SERVICE: UUID = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb")
     private val BATTERY_LEVEL: UUID = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb")
 
     @Volatile
@@ -157,12 +169,15 @@ object AccessoryBatteryReader {
         ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) ==
             PackageManager.PERMISSION_GRANTED
 
+    @SuppressLint("MissingPermission")
     fun bondedDevices(context: Context): List<AccessoryDevice> = runCatching {
         if (!hasPermission(context)) return@runCatching emptyList()
         val manager = context.getSystemService(BluetoothManager::class.java)
             ?: return@runCatching emptyList()
         val adapter = manager.adapter ?: return@runCatching emptyList()
-        adapter.bondedDevices.orEmpty().map { AccessoryDevice(it.name ?: it.address, it.address) }
+        adapter.bondedDevices.orEmpty().map {
+            AccessoryDevice(it.name ?: it.address, it.address, it.addressType, bonded = true)
+        }
     }.getOrDefault(emptyList())
 
     fun parse(data: ByteArray?): Int? {
@@ -170,48 +185,86 @@ object AccessoryBatteryReader {
         return value.takeIf { it in 0..100 }
     }
 
-    suspend fun read(context: Context, address: String): Int? {
-        lastError = null
-        val le = readWithTransport(context, address, BluetoothDevice.TRANSPORT_LE)
-        if (le != null) return le
-        return readWithTransport(context, address, BluetoothDevice.TRANSPORT_AUTO)
-    }
-
-    private suspend fun readWithTransport(
+    suspend fun read(
         context: Context,
         address: String,
-        transport: Int,
-    ): Int? = withContext(Dispatchers.IO) {
-        runCatching {
-            if (!hasPermission(context)) {
-                lastError = "permission"
-                return@runCatching null
+        addressType: Int = BluetoothDevice.ADDRESS_TYPE_PUBLIC,
+        allowBond: Boolean = false,
+    ): Int? {
+        lastError = null
+        if (!hasPermission(context)) {
+            lastError = "permission"
+            return null
+        }
+        // Headphones that report their level through the system (HFP) are answered immediately,
+        // without paying for a GATT connection on every widget refresh.
+        SystemBatteryCache.level(context, address)?.let { return it }
+        val adapter = bluetoothAdapter(context) ?: return null
+        val device = runCatching { adapter.getRemoteLeDevice(address, addressType) }
+            .recoverCatching { adapter.getRemoteDevice(address) }
+            .getOrElse {
+                lastError = "connect"
+                return null
             }
-            val manager = context.getSystemService(BluetoothManager::class.java)
-                ?: run {
-                    lastError = "bluetooth_off"
-                    return@runCatching null
-                }
-            val adapter = manager.adapter ?: run {
-                lastError = "bluetooth_off"
-                return@runCatching null
+        var attempt = readWithTransport(context, device, BluetoothDevice.TRANSPORT_LE)
+        if (attempt.level == null && attempt.error == ERROR_AUTH && allowBond) {
+            attempt = if (pair(device)) {
+                readWithTransport(context, device, BluetoothDevice.TRANSPORT_LE)
+            } else {
+                Attempt(null, ERROR_BOND)
             }
-            if (!adapter.isEnabled) {
-                lastError = "bluetooth_off"
-                return@runCatching null
+        }
+        if (attempt.level == null) {
+            val auto = readWithTransport(context, device, BluetoothDevice.TRANSPORT_AUTO)
+            if (auto.level != null) attempt = auto
+        }
+        if (attempt.level == null) {
+            SystemBatteryCache.level(context, address)?.let {
+                lastError = null
+                return it
             }
-            val device = adapter.getRemoteDevice(address)
-            val deferred = CompletableDeferred<Int?>()
+        }
+        lastError = if (attempt.level == null) attempt.error else null
+        return attempt.level
+    }
 
-            fun finish(gatt: BluetoothGatt?, value: Int?, error: String? = null) {
-                if (value != null) {
-                    lastError = null
-                } else if (lastError == null && error != null) {
-                    lastError = error
-                }
-                deferred.complete(value)
+    @SuppressLint("MissingPermission")
+    private fun bluetoothAdapter(context: Context): BluetoothAdapter? {
+        if (!hasPermission(context)) {
+            lastError = "permission"
+            return null
+        }
+        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
+        if (adapter == null || !adapter.isEnabled) {
+            lastError = "bluetooth_off"
+            return null
+        }
+        return adapter
+    }
+
+    /**
+     * A GATT attempt: [level] when the Battery Level was read, otherwise the reason in [error].
+     * Headphones that are not paired with the phone usually answer with an authentication error,
+     * reported as [ERROR_AUTH] so the caller can start the system pairing flow.
+     */
+    private data class Attempt(val level: Int?, val error: String?)
+
+    @SuppressLint("MissingPermission")
+    private suspend fun readWithTransport(
+        context: Context,
+        device: BluetoothDevice,
+        transport: Int,
+    ): Attempt = withContext(Dispatchers.IO) {
+        runCatching {
+            val deferred = CompletableDeferred<Attempt>()
+
+            fun finish(gatt: BluetoothGatt?, attempt: Attempt) {
+                deferred.complete(attempt)
                 runCatching { gatt?.close() }
             }
+
+            fun errorFor(status: Int, fallback: String): String =
+                if (AccessoryGatt.needsPairing(status)) ERROR_AUTH else fallback
 
             val callback = object : BluetoothGattCallback() {
                 override fun onConnectionStateChange(
@@ -224,7 +277,7 @@ object AccessoryBatteryReader {
                     ) {
                         gatt.discoverServices()
                     } else {
-                        finish(gatt, null, "connect")
+                        finish(gatt, Attempt(null, errorFor(status, "connect")))
                     }
                 }
 
@@ -232,7 +285,7 @@ object AccessoryBatteryReader {
                     val characteristic = gatt.getService(BATTERY_SERVICE)
                         ?.getCharacteristic(BATTERY_LEVEL)
                     if (status != BluetoothGatt.GATT_SUCCESS || characteristic == null) {
-                        finish(gatt, null, "service")
+                        finish(gatt, Attempt(null, errorFor(status, "service")))
                     } else {
                         gatt.readCharacteristic(characteristic)
                     }
@@ -246,8 +299,11 @@ object AccessoryBatteryReader {
                 ) {
                     finish(
                         gatt,
-                        if (status == BluetoothGatt.GATT_SUCCESS) parse(value) else null,
-                        "read",
+                        if (status == BluetoothGatt.GATT_SUCCESS) {
+                            Attempt(parse(value), "read")
+                        } else {
+                            Attempt(null, errorFor(status, "read"))
+                        },
                     )
                 }
 
@@ -261,29 +317,51 @@ object AccessoryBatteryReader {
                         finish(
                             gatt,
                             if (status == BluetoothGatt.GATT_SUCCESS) {
-                                parse(characteristic.value)
+                                Attempt(parse(characteristic.value), "read")
                             } else {
-                                null
+                                Attempt(null, errorFor(status, "read"))
                             },
-                            "read",
                         )
                     }
                 }
             }
 
             val gatt = device.connectGatt(context, false, callback, transport)
-                ?: run {
-                    lastError = "connect"
-                    return@runCatching null
-                }
-            val result = withTimeoutOrNull(8_000) { deferred.await() }
-            if (result == null && lastError == null) lastError = "timeout"
+                ?: return@runCatching Attempt(null, "connect")
+            val result = withTimeoutOrNull(TIMEOUT_MS) { deferred.await() }
+                ?: Attempt(null, "timeout")
             runCatching { gatt.close() }
             result
-        }.getOrNull()
+        }.getOrElse { Attempt(null, "connect") }
     }
-}
 
+    @SuppressLint("MissingPermission")
+    private suspend fun pair(device: BluetoothDevice): Boolean {
+        if (device.bondState == BluetoothDevice.BOND_BONDED) return true
+        val started = runCatching { device.createBond() }.getOrDefault(false) ||
+            device.bondState == BluetoothDevice.BOND_BONDING
+        if (!started) return false
+        return withTimeoutOrNull(PAIR_TIMEOUT_MS) {
+            var bondingSeen = false
+            while (device.bondState != BluetoothDevice.BOND_BONDED) {
+                val state = device.bondState
+                if (state == BluetoothDevice.BOND_BONDING) {
+                    bondingSeen = true
+                } else if (bondingSeen) {
+                    return@withTimeoutOrNull false
+                }
+                delay(PAIR_POLL_MS)
+            }
+            true
+        } ?: false
+    }
+
+    private const val TIMEOUT_MS = 8_000L
+    private const val PAIR_TIMEOUT_MS = 25_000L
+    private const val PAIR_POLL_MS = 250L
+    private const val ERROR_AUTH = "auth"
+    private const val ERROR_BOND = "bond"
+}
 
 object AccessoryScanner {
     @SuppressLint("MissingPermission")
@@ -295,24 +373,34 @@ object AccessoryScanner {
             val adapter = manager.adapter ?: return@withContext emptyList()
             if (!adapter.isEnabled) return@withContext emptyList()
             val scanner = adapter.bluetoothLeScanner ?: return@withContext emptyList()
+            val bonded = runCatching {
+                adapter.bondedDevices.orEmpty().map { it.address }.toSet()
+            }.getOrDefault(emptySet())
             val found = LinkedHashMap<String, AccessoryDevice>()
+
+            fun record(result: ScanResult) {
+                val device = result.device
+                val record = result.scanRecord
+                val advertised = record?.deviceName
+                val cached = runCatching { device.name }.getOrNull()
+                val advertisesBattery = record?.serviceUuids
+                    ?.any { it.uuid == AccessoryBatteryReader.BATTERY_SERVICE } == true
+                if (!AccessoryGatt.isRelevant(advertised, advertisesBattery)) return
+                found[device.address] = AccessoryDevice(
+                    name = AccessoryGatt.displayName(advertised, cached, device.address),
+                    address = device.address,
+                    addressType = device.addressType,
+                    bonded = device.address in bonded,
+                )
+            }
+
             val callback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    val device = result.device
-                    val name = runCatching { device.name }.getOrNull()
-                    if (!name.isNullOrBlank()) {
-                        found[device.address] = AccessoryDevice(name, device.address)
-                    }
+                    record(result)
                 }
 
                 override fun onBatchScanResults(results: MutableList<ScanResult>) {
-                    results.forEach { result ->
-                        val device = result.device
-                        val name = runCatching { device.name }.getOrNull()
-                        if (!name.isNullOrBlank()) {
-                            found[device.address] = AccessoryDevice(name, device.address)
-                        }
-                    }
+                    results.forEach(::record)
                 }
             }
             runCatching { scanner.startScan(callback) }

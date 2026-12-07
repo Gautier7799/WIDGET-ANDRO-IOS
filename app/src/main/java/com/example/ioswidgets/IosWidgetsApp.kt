@@ -16,5 +16,6 @@ class IosWidgetsApp : Application() {
     override fun onCreate() {
         super.onCreate()
         WidgetUpdateWorker.schedule(this)
+        SystemBatteryReceiver.register(this)
     }
 }

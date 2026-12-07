@@ -87,12 +87,12 @@
     <string name="app_preview_note">معاينة الويدجت في قائمة الإضافة ثابتة. بعد وضع الويدجت على الشاشة، يقرأ بيانات النظام الحية.</string>
 
     <string name="accessory_widget_label">سماعة ذكية</string>
-    <string name="accessory_widget_desc">بطارية سماعة أو ساعة بلوتوث مقترنة</string>
+    <string name="accessory_widget_desc">بطارية سماعة بلوتوث مقترنة أو قريبة</string>
     <string name="accessory_title">سماعة ذكية</string>
-    <string name="accessory_subtitle">اختر جهاز بلوتوث مقترنًا. يقرأ الويدجت خدمة البطارية القياسية.</string>
+    <string name="accessory_subtitle">اختر جهاز بلوتوث مقترنًا، أو ابحث عن سماعات قريبة غير مقترنة بعد. يقرأ الويدجت خدمة البطارية القياسية.</string>
     <string name="accessory_permission">السماح بالوصول إلى البلوتوث</string>
     <string name="accessory_permission_denied">إذن البلوتوث مطلوب لقراءة بطارية السماعة.</string>
-    <string name="accessory_no_devices">اقترن السماعة أو الساعة من إعدادات البلوتوث أولًا.</string>
+    <string name="accessory_no_devices">لم يُعثر على جهاز بعد. شغّل السماعة ثم ابحث عن أجهزة قريبة.</string>
     <string name="accessory_pick">اختر جهازًا</string>
     <string name="accessory_add">أضف ويدجت السماعة</string>
     <string name="accessory_none">لا يوجد جهاز</string>
@@ -108,6 +108,9 @@
     <string name="accessory_choose_image">اختر صورة الويدجت</string>
     <string name="accessory_remove_image">إزالة الصورة</string>
 
+    <string name="accessory_paired">مقترنة</string>
+    <string name="accessory_not_paired">غير مقترنة بعد</string>
+    <string name="accessory_pairing">جارٍ الاقتران…</string>
     <string name="accessory_scan">ابحث عن أجهزة قريبة</string>
     <string name="accessory_scanning">جارٍ البحث…</string>
     <string name="accessory_allow_scan">السماح بالبحث عن الأجهزة القريبة</string>
@@ -118,6 +121,8 @@
     <string name="accessory_error_service">الجهاز لا يعرض خدمة البطارية القياسية.</string>
     <string name="accessory_error_timeout">الجهاز لم يستجب في الوقت المحدد.</string>
     <string name="accessory_error_read">تعذّرت قراءة قيمة البطارية.</string>
+    <string name="accessory_error_auth">يجب اقتران هذه السماعة مع الهاتف أولًا. اضغط «اختبر البطارية» لبدء الاقتران.</string>
+    <string name="accessory_error_bond">فشل الاقتران بالسماعة. أعد المحاولة من إعدادات البلوتوث.</string>
 
     <string name="app_city_online_search">ابحث عبر الإنترنت</string>
     <string name="app_city_online_empty">لا توجد نتائج. جرّب كتابة أخرى.</string>

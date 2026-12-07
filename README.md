@@ -12,8 +12,9 @@ An Android app with eight iOS-style widgets, including a Create My Widget builde
 7. **Create My Widget** (4x2): describe a widget or pick clock, date, battery and weather, choose a
    light/dark/glass/gradient style and an accent color, use a template (Daily, Focus, Weather, Full,
    Night, Minimal), preview it, and add it to the home or lock screen.
-8. **Smart accessory** (2x2): the battery of a paired Bluetooth headset or watch, read from the
-   standard Bluetooth LE Battery Service.
+8. **Smart accessory** (2x2): the battery of a Bluetooth headset or watch, read from the standard
+   Bluetooth LE Battery Service. The device does not have to be paired with Android first: the app
+   scans for nearby accessories and pairs on demand.
 
 All cards use 22dp corners and iOS system colors: `#FF3B30` / `#FF453A` red, `#30D158` green,
 `#8E8E93` gray, `#FFFFFF` light card and `#1C1C1E` dark card.
@@ -34,15 +35,21 @@ launcher to update every 30 minutes (the Android equivalent of a WidgetKit timel
   cities with Arabic/French aliases, an online geocoding search, and a GPS button. The IP lookup
   tries ipapi.co, ipinfo.io and ipwho.is, then falls back to the device time zone's city. It caches
   the result for 30 minutes and refreshes every 30 minutes.
-- **Smart accessory**: lists your bonded Bluetooth devices, reads the standard Battery Service
-  (0x180F / 0x2A19) over GATT, and caches the result for 10 minutes. It needs the
-  `BLUETOOTH_CONNECT` permission; accessories that do not expose that service show
-  "Battery unavailable". The app screen has a device picker and a **Test battery** button so you can
-  verify the read before adding the widget; the widget falls back to the device selected there.
+- **Smart accessory**: lists your bonded Bluetooth devices and can scan for nearby ones, reads the
+  standard Battery Service (0x180F / 0x2A19) over GATT, and caches the result for 10 minutes. It
+  needs `BLUETOOTH_CONNECT` and, for scanning, `BLUETOOTH_SCAN`; accessories that do not expose that
+  service show "Battery unavailable". Scanned devices keep their BLE address type, so random-address
+  headphones connect correctly, and their advertised name is used when Android has not cached one.
+  When the accessory answers with an authentication error, **Test battery** (or **Add accessory
+  widget**) starts the system pairing flow and reads the level again; the widget itself never opens a
+  pairing dialog in the background. Levels that the Bluetooth stack itself reports (HFP battery
+  indicators, used by most TWS earbuds) are cached and preferred, so headphones without a GATT
+  Battery Service still show a percentage. The app screen also has a device picker so you can verify
+  the read before adding the widget; the widget falls back to the device selected there.
   You can also pick a custom PNG (for example a generated Mibro product render) with **Choose widget
-  image**; it is copied into the app and shown inside the widget. If a device is not bonded, allow
-  the nearby-device scan or pair it in Bluetooth settings; **Test battery** reports the exact failure
-  (permission, Bluetooth off, connect, missing Battery Service, timeout or read error).
+  image**; it is copied into the app and shown inside the widget. **Test battery** reports the exact
+  failure (permission, Bluetooth off, connect, missing Battery Service, timeout, read error, pairing
+  required or pairing failed).
 - **Clocks**: the digital clock uses an Android TextClock, so the system keeps the time live
   every minute even when the app process is not running; the analog clock redraws every minute
   while the app process is alive (30-minute fallback).
@@ -126,9 +133,10 @@ app/src/main/java/com/example/ioswidgets/
   CustomWidgetConfig.kt             Config model, storage and description parser
   CustomWidgetConfigActivity.kt     Create My Widget builder
   CustomWidgetReceiver.kt           Custom widget provider
-  AccessoryBattery.kt               Bluetooth LE Battery Service reader and cache
+  AccessoryBattery.kt               Bluetooth LE Battery Service reader, scanner and cache
+  AccessoryGatt.kt                  Pure GATT status and device-name helpers
   AccessoryWidget.kt                Glance accessory battery widget (2x2)
-  AccessoryWidgetConfigActivity.kt  Bonded-device picker
+  AccessoryWidgetConfigActivity.kt  Device picker and nearby scan
   AccessoryWidgetReceiver.kt        Accessory widget provider
   TimeTicker.kt                     Minute-by-minute clock refresh
   *Receiver.kt                      Widget providers
@@ -137,7 +145,7 @@ app/src/main/java/com/example/ioswidgets/
 app/src/test/java/com/example/ioswidgets/
   CalendarTextTest.kt  MonthGridTest.kt  ClockTextTest.kt  WeatherCodeTest.kt
   CustomWidgetDescriptionTest.kt
-  AccessoryBatteryReaderTest.kt
+  AccessoryBatteryReaderTest.kt  AccessoryGattTest.kt
 app/src/main/res/
   xml/*_widget_info.xml             Widget metadata and previews
   drawable/ic_weather_*.xml         Weather icons

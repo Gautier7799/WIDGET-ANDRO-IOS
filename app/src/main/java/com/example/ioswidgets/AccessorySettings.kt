@@ -200,7 +200,12 @@ internal fun AccessorySettingsCard(
                         testing = true
                         result = null
                         scope.launch {
-                            val level = AccessoryBatteryReader.read(context, device.address)
+                            val level = AccessoryBatteryReader.read(
+                                context,
+                                device.address,
+                                device.addressType,
+                                allowBond = true,
+                            )
                             testing = false
                             result = level?.let { "$it%" }
                                 ?: errorText(context, AccessoryBatteryReader.lastError)
@@ -233,6 +238,8 @@ private fun errorText(context: Context, error: String?): String = when (error) {
     "service" -> context.getString(R.string.accessory_error_service)
     "timeout" -> context.getString(R.string.accessory_error_timeout)
     "read" -> context.getString(R.string.accessory_error_read)
+    "auth" -> context.getString(R.string.accessory_error_auth)
+    "bond" -> context.getString(R.string.accessory_error_bond)
     else -> context.getString(R.string.accessory_unknown)
 }
 

@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private val AccessoryRed = Color(0xFFFF3B30)
 private val AccessoryRedDark = Color(0xFFFF453A)
@@ -105,6 +107,7 @@ private fun AccessoryConfigScreen(
 ) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(AccessoryBatteryReader.hasPermission(context)) }
+    var canScan by remember { mutableStateOf(AccessoryBatteryReader.hasScanPermission(context)) }
     var devices by remember {
         mutableStateOf(
             if (granted) {
@@ -115,11 +118,15 @@ private fun AccessoryConfigScreen(
         )
     }
     var selected by remember { mutableStateOf<AccessoryDevice?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    var pairing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { allowed ->
-        granted = allowed
-        devices = if (allowed) {
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { permissions ->
+        granted = permissions[Manifest.permission.BLUETOOTH_CONNECT] == true
+        canScan = permissions[Manifest.permission.BLUETOOTH_SCAN] == true
+        devices = if (granted) {
             AccessoryBatteryReader.bondedDevices(context)
         } else {
             emptyList()
@@ -166,41 +173,100 @@ private fun AccessoryConfigScreen(
                 fontSize = 13.sp,
             )
             IosButton(stringResource(R.string.accessory_permission), accent) {
-                launcher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                launcher.launch(
+                    arrayOf(
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                        Manifest.permission.BLUETOOTH_SCAN,
+                    ),
+                )
             }
-        } else if (devices.isEmpty()) {
-            Text(
-                text = stringResource(R.string.accessory_no_devices),
-                color = secondary,
-                fontSize = 13.sp,
-            )
         } else {
-            Text(
-                text = stringResource(R.string.accessory_pick),
-                color = primary,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            devices.forEach { device ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selected = device }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(
-                        selected = selected?.address == device.address,
-                        onClick = { selected = device },
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = device.name, color = primary, fontSize = 15.sp)
-                        Text(text = device.address, color = secondary, fontSize = 11.sp)
+            if (devices.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.accessory_no_devices),
+                    color = secondary,
+                    fontSize = 13.sp,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.accessory_pick),
+                    color = primary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                devices.forEach { device ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { selected = device }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = selected?.address == device.address,
+                            onClick = { selected = device },
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = device.name, color = primary, fontSize = 15.sp)
+                            Text(
+                                text = device.address + " · " + stringResource(
+                                    if (device.bonded) {
+                                        R.string.accessory_paired
+                                    } else {
+                                        R.string.accessory_not_paired
+                                    },
+                                ),
+                                color = secondary,
+                                fontSize = 11.sp,
+                            )
+                        }
                     }
                 }
             }
-            IosButton(stringResource(R.string.accessory_add), accent) {
-                selected?.let(onAdd)
+            if (!canScan) {
+                IosButton(stringResource(R.string.accessory_allow_scan), accent) {
+                    launcher.launch(arrayOf(Manifest.permission.BLUETOOTH_SCAN))
+                }
+            } else {
+                IosButton(
+                    stringResource(
+                        if (scanning) R.string.accessory_scanning else R.string.accessory_scan,
+                    ),
+                    accent,
+                ) {
+                    if (!scanning) {
+                        scanning = true
+                        scope.launch {
+                            val found = AccessoryScanner.scan(context)
+                            devices = (devices + found).distinctBy { it.address }
+                            if (selected == null) selected = devices.firstOrNull()
+                            scanning = false
+                        }
+                    }
+                }
+            }
+            if (devices.isNotEmpty()) {
+                IosButton(
+                    stringResource(
+                        if (pairing) R.string.accessory_pairing else R.string.accessory_add,
+                    ),
+                    accent,
+                ) {
+                    val device = selected
+                    if (device != null && !pairing) {
+                        pairing = true
+                        scope.launch {
+                            AccessoryBatteryReader.read(
+                                context,
+                                device.address,
+                                device.addressType,
+                                allowBond = true,
+                            )
+                            pairing = false
+                            onAdd(device)
+                        }
+                    }
+                }
             }
         }
 
