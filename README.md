@@ -69,6 +69,8 @@ configuration, so several custom widgets can coexist.
   after the system kills the app process. It does nothing when no widget is placed.
 - Release builds use R8 shrinking. To sign them, create a git-ignored `keystore.properties` with
   `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease`.
+- The date and battery widgets are resizable (2x2 up to 4x2/4x4) and switch to a wide layout when
+  stretched. The battery ring turns orange at 20% and red at 10%, like iOS.
 - Backup is disabled because widget IDs are not restored on a new device.
 
 ## Requirements

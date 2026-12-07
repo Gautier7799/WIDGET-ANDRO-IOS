@@ -26,6 +26,7 @@ import androidx.glance.action.clickable
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
@@ -34,11 +35,13 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -87,49 +90,103 @@ class BatteryWidget : GlanceAppWidget() {
         provideContent { Content(BatteryReader.read(context)) }
     }
 
-    override val previewSizeMode: PreviewSizeMode =
-        SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
+    override val sizeMode: SizeMode = SizeMode.Responsive(SIZES)
+
+    override val previewSizeMode: PreviewSizeMode = SizeMode.Responsive(setOf(DpSize(160.dp, 160.dp)))
 
     @Composable
     private fun Content(state: BatteryState) {
         val chargingLabel = LocalContext.current.getString(R.string.battery_charging)
         val label = LocalContext.current.getString(R.string.battery_label)
-        Column(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .clickable(actionStartActivity<MainActivity>())
-                .background(ColorProvider(R.color.battery_card_background))
-                .cornerRadius(22.dp)
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Image(
-                provider = ImageProvider(BatteryRing.draw(state.level, state.charging)),
-                contentDescription = null,
-                modifier = GlanceModifier.size(80.dp),
-            )
-            Spacer(modifier = GlanceModifier.height(2.dp))
-            Text(
-                text = "${state.level}%",
-                style = TextStyle(
-                    color = ColorProvider(R.color.battery_text),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-            )
-            Text(
-                text = if (state.charging) chargingLabel else label,
-                style = TextStyle(
-                    color = if (state.charging) {
-                        ColorProvider(R.color.battery_ring_progress)
-                    } else {
-                        ColorProvider(R.color.battery_text)
-                    },
-                    fontSize = 10.sp,
-                ),
-            )
+        val size = LocalSize.current
+        val wide = size.width >= WIDE_THRESHOLD && size.height < size.width
+        val ringSize = (minOf(size.width.value, size.height.value) * 0.5f).coerceIn(48f, 110f).dp
+        val ring = ImageProvider(BatteryRing.draw(state.level, state.charging))
+        val subtitle = if (state.charging) chargingLabel else label
+        val subtitleColor = if (state.charging) {
+            ColorProvider(R.color.battery_ring_progress)
+        } else {
+            ColorProvider(R.color.battery_text)
         }
+        val container = GlanceModifier
+            .fillMaxSize()
+            .clickable(actionStartActivity<MainActivity>())
+            .background(ColorProvider(R.color.battery_card_background))
+            .cornerRadius(22.dp)
+            .padding(12.dp)
+
+        if (wide) {
+            Row(
+                modifier = container,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Image(
+                    provider = ring,
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(ringSize),
+                )
+                Spacer(modifier = GlanceModifier.width(16.dp))
+                Column(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${state.level}%",
+                        style = TextStyle(
+                            color = ColorProvider(R.color.battery_text),
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                    )
+                    Text(
+                        text = subtitle,
+                        style = TextStyle(color = subtitleColor, fontSize = 12.sp),
+                    )
+                }
+            }
+        } else {
+            Column(
+                modifier = container,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Image(
+                    provider = ring,
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(ringSize),
+                )
+                Spacer(modifier = GlanceModifier.height(2.dp))
+                Text(
+                    text = "${state.level}%",
+                    style = TextStyle(
+                        color = ColorProvider(R.color.battery_text),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                )
+                Text(
+                    text = subtitle,
+                    style = TextStyle(color = subtitleColor, fontSize = 10.sp),
+                )
+            }
+        }
+    }
+
+    private companion object {
+        val SIZES = setOf(DpSize(110.dp, 110.dp), DpSize(160.dp, 160.dp), DpSize(250.dp, 110.dp))
+        val WIDE_THRESHOLD = 200.dp
+    }
+}
+
+/** iOS-style ring colors: green normally, orange at 20% or less, red at 10% or less. */
+object BatteryColors {
+    const val GREEN = 0xFF30D158.toInt()
+    const val ORANGE = 0xFFFF9F0A.toInt()
+    const val RED = 0xFFFF3B30.toInt()
+
+    fun ring(level: Int, charging: Boolean): Int = when {
+        charging -> GREEN
+        level <= 10 -> RED
+        level <= 20 -> ORANGE
+        else -> GREEN
     }
 }
 
@@ -152,7 +209,7 @@ object BatteryRing {
         val progress = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = stroke
-            color = 0xFF30D158.toInt()
+            color = BatteryColors.ring(level, charging)
             strokeCap = Paint.Cap.ROUND
         }
         canvas.drawArc(rect, 0f, 360f, false, track)
